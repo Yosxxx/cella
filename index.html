@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="cella shows how a logistic regression model reads a breast biopsy. A research prototype, not a medical device." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>cella</title>
+    <script>
+      // Set the theme before the first paint; src/lib/theme.ts takes over from here.
+      try {
+        if (localStorage.getItem('cella:theme') !== 'light') document.documentElement.classList.add('dark')
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
