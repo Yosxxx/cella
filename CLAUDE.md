@@ -100,7 +100,7 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   (JSON, CSV or the original .joblib), three accuracy figures, dataset and limits. New check links
   to the steps ("How to take them", `#measure`).
 - About, one short fact list: privacy, medical use, built with, data credit with a Kaggle link, and
-  a Source code button pointing at this repository.
+  a Source code button, disabled and marked "soon" with no link until the owner enables it.
 
 ## Design conventions
 
