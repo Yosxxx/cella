@@ -1,12 +1,9 @@
 import { cn } from 'cn'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import type { Band } from '@/model/bands'
-import { Logo } from './Logo'
-import { ThemeToggle } from './ThemeToggle'
 
-/** Mobile top bar, the page header and the column every page shares. */
+/** The page header and the column every page shares. */
 export function Page(props: {
   title: ReactNode
   subtitle: ReactNode
@@ -14,24 +11,16 @@ export function Page(props: {
   children: ReactNode
 }) {
   return (
-    <>
-      <header className="flex h-16 items-center justify-between gap-3 border-b bg-card px-4 md:hidden">
-        <Link to="/" className="rounded-md">
-          <Logo />
-        </Link>
-        <ThemeToggle />
-      </header>
-      <div className="mx-auto flex max-w-[912px] flex-col gap-10 px-4 pt-8 pb-8 md:px-6 md:pt-14 md:pb-16">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="display">{props.title}</h1>
-            <p className="copy text-muted-foreground">{props.subtitle}</p>
-          </div>
-          {props.actions && <div className="flex shrink-0 gap-2">{props.actions}</div>}
+    <div className="mx-auto flex max-w-[912px] flex-col gap-10 px-4 pt-4 pb-8 md:px-6 md:pt-8 md:pb-16">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="display">{props.title}</h1>
+          <p className="copy text-muted-foreground">{props.subtitle}</p>
         </div>
-        {props.children}
+        {props.actions && <div className="flex shrink-0 gap-2">{props.actions}</div>}
       </div>
-    </>
+      {props.children}
+    </div>
   )
 }
 
