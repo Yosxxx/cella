@@ -17,12 +17,16 @@ const TITLES: Record<string, string> = {
 
 export default function App() {
   const draft = useState(emptyDraft)
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
     document.title = TITLES[pathname] ? `${TITLES[pathname]} - cella` : 'cella'
-    window.scrollTo(0, 0)
   }, [pathname])
+
+  // A link to a section scrolls there itself; this would run after it and undo it.
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <DraftContext value={draft}>

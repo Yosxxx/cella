@@ -95,7 +95,7 @@ export default function History() {
         <>
           <section className="flex flex-col gap-3" aria-label="Summary">
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground tabular-nums">{scored.length}</span>{}
+              <span className="font-semibold text-foreground tabular-nums">{scored.length}</span>{' '}
               {scored.length === 1 ? 'check' : 'checks'} since {since}.
               Median score <span className="font-semibold text-foreground tabular-nums">{formatPercent(median)}</span>.
             </p>
