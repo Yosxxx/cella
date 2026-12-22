@@ -8,9 +8,8 @@ keep developer and agent detail here.
 
 cella is a browser-only app that scores 30 cell-nucleus measurements from a fine-needle biopsy
 with a logistic regression model, places the probability on a four-band scale, and explains which
-measurements moved it. It is a remake of an existing university project; do not link or reference
-the original project anywhere. It is a research prototype, not a medical device, and every page
-must keep saying so (the `Disclaimer` component).
+measurements moved it. It is a research prototype, not a medical device, and every page must keep
+saying so (the `Disclaimer` component).
 
 - Repository: https://github.com/Yosxxx/cella (public).
 - Design file: `C:\Users\Yos\FigCraft-designs\Cella.figcraft` (outside the repo, see below).
