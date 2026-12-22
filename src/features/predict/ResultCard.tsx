@@ -28,8 +28,8 @@ export function ResultCard({ values, label }: { values: number[]; label: string 
             {formatPercent(p)}
           </p>
           <div>
-            <p className="text-xl leading-7 font-semibold">{band.verdict}</p>
-            <p className="mt-1 max-w-sm text-sm text-muted-foreground">{band.advice}</p>
+            <p className="title">{band.verdict}</p>
+            <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{band.advice}</p>
           </div>
         </div>
 
@@ -65,11 +65,11 @@ export function ResultCard({ values, label }: { values: number[]; label: string 
       </div>
 
       <div className="flex items-center gap-5 border-y py-4">
-        <p className="shrink-0 text-3xl leading-none font-semibold tracking-tight tabular-nums">
+        <p className="figure shrink-0">
           {tested.malignant}
           <span className="text-muted-foreground"> of {tested.total}</span>
         </p>
-        <p className="text-[13px] leading-5 text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           test cases that scored in the {band.name.toLowerCase()} range turned out to be malignant.
           {tested.total < 10 && ' So few landed here that this is only a rough guide.'}
         </p>
@@ -82,7 +82,7 @@ export function ResultCard({ values, label }: { values: number[]; label: string 
         </TabsList>
 
         <TabsContent value="moved">
-          <ul className="flex flex-col gap-3 text-[13px]">
+          <ul className="flex flex-col gap-3 text-sm">
             {drivers.map((driver) => {
               const up = driver.push > 0
               return (
@@ -117,7 +117,7 @@ export function ResultCard({ values, label }: { values: number[]; label: string 
                 return `${Math.min(1, Math.max(0, share)) * 100}%`
               }
               return (
-                <li key={index} className="grid gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-[11rem_1fr]">
+                <li key={index} className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[11rem_1fr]">
                   <span className="font-medium">{name}</span>
                   <span className="relative mx-1.5 h-4" aria-hidden="true">
                     <span className="absolute inset-x-0 top-1/2 h-px bg-border" />

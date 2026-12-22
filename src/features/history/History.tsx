@@ -57,7 +57,7 @@ export default function History() {
   return (
     <Page
       title="History"
-      subtitle="Every check you have run in this browser. Select one to open it again."
+      subtitle="Saved in this browser only. Select a check to open it."
       actions={
         scored.length > 0 && (
           <DropdownMenu>
@@ -80,7 +80,7 @@ export default function History() {
         <div className="flex flex-col items-center gap-3 border-y py-16 text-center">
           <h2 className="title">Nothing here yet</h2>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Run a prediction and it is saved here, in this browser only.
+            Checks you run are saved here.
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <Button asChild>
@@ -113,7 +113,7 @@ export default function History() {
             </div>
           </section>
 
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between">
               <Input
                 type="search"
@@ -121,12 +121,11 @@ export default function History() {
                 placeholder="Search patient ID"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="h-10 px-3.5 lg:w-52"
+                className="lg:w-52"
               />
               <ToggleGroup
                 type="single"
                 variant="outline"
-                size="sm"
                 spacing={2}
                 value={filter}
                 onValueChange={(value) => setFilter((value || 'all') as BandKey | 'all')}
@@ -134,11 +133,7 @@ export default function History() {
                 className="w-full flex-wrap lg:w-fit"
               >
                 {[{ key: 'all' as const, name: 'All' }, ...BANDS].map(({ key, name }) => (
-                  <ToggleGroupItem
-                    key={key}
-                    value={key}
-                    className="rounded-lg! data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary data-[state=on]:hover:text-primary-foreground"
-                  >
+                  <ToggleGroupItem key={key} value={key} className="tabular-nums">
                     {name} {key === 'all' ? scored.length : count(key)}
                   </ToggleGroupItem>
                 ))}
@@ -146,17 +141,19 @@ export default function History() {
             </div>
 
             {shown.length === 0 && (
-              <p className="border-y py-10 text-center text-sm text-muted-foreground">No checks match this filter.</p>
+              <p className="border-y py-10 text-center text-sm text-muted-foreground">
+                No checks match{search && ` “${query.trim()}”`}{filter !== 'all' && ` in ${BANDS.find((band) => band.key === filter)!.name}`}.
+              </p>
             )}
             {[...days].map(([day, items]) => (
               <div key={day}>
                 <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{day}</h2>
                 <ul className="divide-y border-y">
                     {items.map((check) => (
-                      <li key={check.id}>
+                      <li key={check.id} className="py-1">
                         <button
                           type="button"
-                          className="flex w-full items-center gap-2.5 py-3.5 text-left md:gap-4"
+                          className="group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-accent md:gap-4"
                           onClick={() => {
                             setDraft(filledDraft(check.patient, check.values, check.patient || 'Saved check'))
                             navigate('/')
@@ -178,7 +175,7 @@ export default function History() {
                           <span className="flex w-26 shrink-0 justify-end md:w-32">
                             <Pill band={check.band} dotClassName="max-md:hidden" />
                           </span>
-                          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden="true" />
                         </button>
                       </li>
                     ))}
@@ -187,11 +184,10 @@ export default function History() {
             ))}
           </section>
 
-          <div className="flex flex-col-reverse items-center gap-3 md:flex-row md:justify-between">
-            <p className="text-xs text-muted-foreground">Saved only on this device. Nothing is uploaded.</p>
+          <div className="flex justify-end">
             {confirming ? (
               <div className="flex items-center gap-2">
-                <span className="text-[13px]">Delete all {scored.length}?</span>
+                <span className="text-sm">Delete all {scored.length}?</span>
                 <Button
                   variant="destructive"
                   size="sm"

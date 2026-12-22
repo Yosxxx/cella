@@ -8,10 +8,15 @@ import { NumberStepper } from './NumberStepper'
 
 const columns = 'sm:grid sm:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))] sm:items-center sm:gap-3'
 
-/** Three significant figures are enough for the one-line summary. */
-function short(text: string) {
-  const value = parseValue(text)
-  return value === null ? text || '—' : String(Number(value.toPrecision(3)))
+/** One line for a closed row. Three significant figures are enough. */
+function summary(texts: string[]) {
+  if (texts.every((text) => !text.trim())) return 'Empty'
+  return texts
+    .map((text) => {
+      const value = parseValue(text)
+      return value === null ? text.trim() || 'empty' : String(Number(value.toPrecision(3)))
+    })
+    .join(', ')
 }
 
 export function Measurements(props: {
@@ -44,20 +49,18 @@ export function Measurements(props: {
         const invalid = props.showErrors && indexes.some((i) => parseValue(props.values[i]) === null)
         const expanded = open.has(m) || invalid
         return (
-          <div key={measure} className={cn(columns, 'border-b py-2.5 last:border-b-0')}>
+          <div key={measure} className={cn(columns, 'border-b py-1 last:border-b-0 sm:py-2.5')}>
             <span className="hidden text-sm font-medium sm:block">{measure}</span>
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-3 py-1 text-sm font-medium sm:hidden"
+              className="flex w-full items-center min-h-11 justify-between gap-3 text-sm font-medium sm:hidden"
               aria-expanded={expanded}
               onClick={() => toggle(m)}
             >
               <span className="shrink-0">{measure}</span>
               <span className="flex min-w-0 items-center gap-1 font-normal text-muted-foreground">
                 {!expanded && (
-                  <span className="truncate text-[13px]">
-                    {indexes.map((i) => short(props.values[i])).join(', ')}
-                  </span>
+                  <span className="truncate tabular-nums">{summary(indexes.map((i) => props.values[i]))}</span>
                 )}
                 <ChevronRight className={cn('size-4 shrink-0', expanded && 'rotate-90')} aria-hidden="true" />
               </span>
@@ -66,7 +69,7 @@ export function Measurements(props: {
               const text = props.values[index]
               const value = parseValue(text)
               return (
-                <div key={index} className={cn('mt-2 flex min-w-0 items-center gap-3 sm:mt-0', !expanded && 'hidden sm:flex')}>
+                <div key={index} className={cn('mb-2 flex min-w-0 items-center gap-3 sm:mb-0', !expanded && 'hidden sm:flex')}>
                   <span className="w-11 shrink-0 text-xs text-muted-foreground sm:hidden" aria-hidden="true">
                     {STATS[s]}
                   </span>
