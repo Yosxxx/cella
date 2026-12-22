@@ -115,8 +115,8 @@ function Nucleus(props: { path: string; parts: ReturnType<typeof chromatin>; cli
 function Marker({ x, y, n }: { x: number; y: number; n: number }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={11} className="fill-background stroke-foreground" strokeWidth={1.25} />
-      <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="fill-foreground text-[12px] font-semibold">
+      <circle cx={x} cy={y} r={11} className="fill-background stroke-foreground max-sm:[r:16px]" strokeWidth={1.25} />
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="fill-foreground text-xs font-semibold max-sm:text-xl">
         {n}
       </text>
     </g>
@@ -124,11 +124,11 @@ function Marker({ x, y, n }: { x: number; y: number; n: number }) {
 }
 
 const LEGEND = [
-  ['Outline points', 'Trace the edge as a chain of points pⱼ, close together, all the way round.'],
-  ['Centre', 'The middle of the outline, c. Each radius is measured from here.'],
-  ['Radius', 'The distance from c to one outline point. Radius is the mean of these.'],
-  ['Chord and dent', 'Where the edge dips below a chord between two points, the depth adds to concavity and those points count as concave points.'],
-  ['Skip these', 'Leave out nuclei that overlap another or are cut off by the edge of the image.'],
+  ['Outline points', 'Trace the whole edge.'],
+  ['Centre', 'The middle of the outline.'],
+  ['Radius', 'Centre to one point.'],
+  ['Chord and dent', 'How far the edge dips in.'],
+  ['Skip these', 'Overlapping or cut-off nuclei.'],
 ]
 
 export function NucleusDiagram() {
