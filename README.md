@@ -10,13 +10,13 @@ It is a remake of an existing university project, rebuilt as a browser app.
 
 ## What it does
 
-- **Predict.** Enter the 30 measurements by hand, try a sample case, pick a random real case, or
+- **New check.** Enter the 30 measurements by hand, try a sample case, pick a random real case, or
   import a CSV or Excel file. The result shows the probability, its band (Normal, Uncertain, Likely,
   Highly likely), how test cases in that band turned out, and the measurements that moved it most.
 - **History.** Every check is saved in this browser. Filter by band, search by patient ID, open a
   check again, or export everything as CSV or Excel.
-- **How it works.** Where the numbers come from, a guide to taking the measurements yourself, the
-  model's equations, its accuracy on held-out cases, and a download of the model weights.
+- **How it works.** How to take the measurements, the score equation, its accuracy on held-out cases,
+  and a download of the model weights.
 - **About.** What the app is, how it treats your data, and its limits.
 
 Dark mode is the default, with a light theme one click away. The app works on phones.
