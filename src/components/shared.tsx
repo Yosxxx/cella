@@ -25,13 +25,40 @@ export function Page(props: {
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="display">{props.title}</h1>
-            <p className="max-w-lg text-[15px] leading-6 text-muted-foreground">{props.subtitle}</p>
+            <p className="copy text-muted-foreground">{props.subtitle}</p>
           </div>
           {props.actions && <div className="flex shrink-0 gap-2">{props.actions}</div>}
         </div>
         {props.children}
       </div>
     </>
+  )
+}
+
+/** One titled part of a page, under a hairline rule. */
+export function Section(props: { id?: string; title: string; intro?: ReactNode; children?: ReactNode }) {
+  return (
+    <section id={props.id} className="flex scroll-mt-6 flex-col gap-5 border-t pt-8">
+      <div>
+        <h2 className="title">{props.title}</h2>
+        {props.intro && <p className="copy mt-2 text-muted-foreground">{props.intro}</p>}
+      </div>
+      {props.children}
+    </section>
+  )
+}
+
+/** Plain facts as label and value rows. */
+export function Facts({ rows }: { rows: readonly (readonly [string, ReactNode])[] }) {
+  return (
+    <dl className="divide-y border-y">
+      {rows.map(([term, meaning]) => (
+        <div key={term} className="grid grid-cols-[7.5rem_1fr] gap-3 py-3.5 text-sm sm:grid-cols-[13rem_1fr]">
+          <dt className="text-muted-foreground">{term}</dt>
+          <dd>{meaning}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -52,7 +79,7 @@ export function Pill({ band, children, dotClassName }: { band: Band; children?: 
 
 export function Disclaimer() {
   return (
-    <p className="text-xs text-muted-foreground">
+    <p className="text-sm text-muted-foreground">
       Research prototype, not a diagnostic device. A clinician must review every result.
     </p>
   )
@@ -64,7 +91,7 @@ export function ExternalLink({ href, className, children }: { href: string; clas
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn('break-words underline underline-offset-4 hover:text-brand', className)}
+      className={cn('link break-words', className)}
     >
       {children}
     </a>

@@ -45,12 +45,12 @@ export function NumberStepper(props: {
   const down = useHold(() => props.onStep(-1))
 
   return (
-    // Radius 10 outside, 2px of padding, so the buttons inside are 8.
+    // Radius 6 outside, 2px of padding, so the buttons inside are 4. The field shows the focus outline.
     <div
       className={cn(
-        'flex h-11 min-w-0 flex-1 items-stretch rounded-lg border border-input bg-card p-0.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40',
+        'flex h-11 min-w-0 flex-1 items-stretch rounded-lg border border-input bg-card p-0.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
         props.warning && 'border-uncertain',
-        props.invalid && 'border-malignant',
+        props.invalid && 'border-destructive',
       )}
     >
       {/* Phones: − value +. Wider screens: value with stacked arrows. */}
