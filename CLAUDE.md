@@ -1,8 +1,10 @@
 # CLAUDE.md
 
 The full working context for this project: what it is, how it is built, and every rule and
-decision the owner has set. Read it before changing anything. `README.md` is for users only;
-keep developer and agent detail here.
+decision the owner has set. Read it before changing anything.
+
+These are the only two documents in the repository: this file for everything a developer or agent
+needs, and `README.md` for users. Do not add other notes, specs or docs; update these instead.
 
 ## What this is
 
@@ -12,7 +14,7 @@ measurements moved it. It is a research prototype, not a medical device, and eve
 saying so (the `Disclaimer` component).
 
 - Repository: https://github.com/Yosxxx/cella (public).
-- Design file: `C:\Users\Yos\FigCraft-designs\Cella.figcraft` (outside the repo, see below).
+- Design file: `Cella.figcraft` in FigCraft's agent folder (outside the repo, see below).
 
 ## Commands
 
@@ -24,15 +26,15 @@ npm run model    # python training/export_model.py, after retraining
 ```
 
 After any change to `src/`: run `npm test` and `npm run build`, then check the change in the
-browser on desktop and at 375px wide, in dark and light, with no sideways overflow. Clear any test
+browser on desktop and on phones from 320px wide, in dark and light, with no sideways overflow. Clear any test
 data you created from `localStorage` (keys start with `cella:`) afterwards.
 
 ## Stack
 
 Vite 8, React 19, TypeScript 7 (target ES2024), Tailwind CSS v4 (`@tailwindcss/vite`),
 react-router-dom 7, shadcn/ui (new-york style, Radix) in `src/components/ui/`, lucide-react icons,
-tw-animate-css, read-excel-file and write-excel-file (imported lazily). Class names are merged with the `cn` package, not clsx or
-tailwind-merge. Font: `@fontsource-variable/inter`.
+tw-animate-css, read-excel-file and write-excel-file (imported lazily). Class names are merged with
+the `cn` package, not clsx or tailwind-merge. Font: `@fontsource-variable/inter`.
 
 ## Folder structure
 
@@ -55,6 +57,21 @@ public/                      favicon.svg
 A component used by one page lives in that page's feature folder; move it to `src/components/`
 only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the `@/` alias
 (`src/`) for imports across folders and `./` within a folder.
+
+## How it fits together
+
+- **The form** is one `Draft` (`src/lib/draft.ts`): the patient ID, thirty texts, and the inputs behind
+  the result on screen. It lives in a context in `App.tsx`, so it survives switching pages. Changing a
+  value clears the result; samples, imports and opened history fill the whole draft at once.
+- **Scores are never stored.** The band, percentage and drivers are worked out from the thirty values
+  each time (`model.ts`, `bands.ts`), so saved checks always follow the current model.
+- **History and theme** are small stores outside React, read with `useSyncExternalStore`. They save to
+  `localStorage`, keep working when it is blocked, and follow changes made in other tabs.
+- **Feature order** is 10 means, then 10 standard errors, then 10 worst values, as in the dataset.
+  `featureIndex` turns a measure and a statistic into a position.
+- **Loaded only when used:** the Excel libraries and `cases.json` (for Randomize).
+- **Hosting:** static files with client-side routes, so the host must serve `index.html` for unknown
+  paths.
 
 ## The model
 
@@ -124,7 +141,7 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   page clear of notches and home bars. Nothing may scroll sideways from 320px up.
 - **Focus:** one style everywhere, the 2px outline set in `src/index.css`. Do not add shadcn's
   `ring-[3px]` classes back when adding components.
-- **Radius:** the same scale as mutual (6, 8, 12, 16, 24px). Buttons, inputs, number fields, filters
+- **Radius:** the same scale as the owner's mutual project (6, 8, 12 and 16px). Buttons, inputs, number fields, filters
   and badges are full pills; sample cards and menus 16px (`rounded-xl`); menu items 8px; history rows
   12px. A nested box takes the outer radius minus the gap between them.
 - **Layout:** no boxed cards around content, no icon-in-a-box cards, no metric-card grids.
@@ -135,8 +152,9 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   bottom tab bar.
 - **Scrollbar:** the browser's own, always visible when a page scrolls, in the theme's colours. Do not
   hide it or replace it with a drawn one. Dropdown menus are not modal, because a modal menu removes it.
-- **Copy:** as short as it can be; one line beats a paragraph. No eyebrow labels, no accent-coloured words in titles, no decorative taglines or pull
-  quotes, no middle dots or em dashes as separators. Titles name the page or task.
+- **Copy:** as short as it can be; one line beats a paragraph. No eyebrow labels, no accent-coloured
+  words in titles, no decorative taglines or pull quotes, no middle dots or em dashes as separators.
+  Titles name the page or task.
 - **Figures:** only from real data in `src/model/stats.json`.
 - **Components:** use shadcn/ui from `src/components/ui/` before writing new primitives. The files there
   hold only the parts and variants the app uses; add more when something needs them.
@@ -153,15 +171,23 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 
 ## Design file (FigCraft)
 
-`C:\Users\Yos\FigCraft-designs\Cella.figcraft` has one page, "cella", with two sections:
-"Desktop" (1440px screens) and "Phone" (390px screens). Each holds a "Dark (default)" row and a
-"Light" row of Predict, History, How it works and About, drawn before the page was removed and the
-radii changed. Colours are bound to the "Cella tokens"
-variable collection (modes Light and Dark). Screens are generated
-from the running app (DOM captured to REST-style JSON, then imported), so layers are absolutely
-positioned without auto layout. When syncing: capture in dark at 1440x900 and 390x844, pin the
-phone tab bar and Run button to the bottom, bind colours to the
-tokens, then duplicate each screen into the Light row.
+`Documents\ArtCraft\Agents\FigCraft\Cella.figcraft` has two pages:
+
+- **Foundations**, a dark and a light sheet: colours, type, corners, sizes and controls. The dark sheet
+  holds the main components; the light sheet shows instances of them.
+- **Pages**, with a "Desktop" (1440px) and a "Phone" (390px) section. Each holds a dark and a light row
+  of New check, History and About. These screens are plain layers, not instances.
+
+Every colour except plain white text is linked to the "Cella tokens" variables (modes Light and Dark),
+named as in `src/index.css`. `control` and `field` are the faint fills of outline buttons and inputs.
+Text uses the file's text styles; "tabular" ones have equal-width digits.
+
+The design must match the app one to one. Screens are generated from the running app, so layers are
+absolutely positioned without auto layout. When syncing, capture every page in both themes at its full
+height, so the phone bars sit at the bottom; link each colour by its pair of light and dark values; keep
+the browser's line breaks, shadows, equal-width digits and underline position; then compare every screen
+with a screenshot of the app. FigCraft's built-in Inter has no Medium weight and draws Regular instead
+until the full Inter family is installed.
 
 ## Git
 
