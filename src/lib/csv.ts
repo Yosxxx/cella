@@ -2,8 +2,17 @@ import { FEATURES } from '../model/model.ts'
 
 export type Cell = string | number
 
-/** Splits one CSV line into cells. Quoted cells may contain commas and doubled quotes. */
-function splitLine(line: string) {
+/** What can stand between cells. Excel writes semicolons in regions that use a decimal comma. */
+const SEPARATORS = [',', ';', '\t']
+
+/** The separator that appears most often in the header. */
+function findSeparator(header: string) {
+  const count = (separator: string) => header.split(separator).length
+  return SEPARATORS.reduce((best, separator) => (count(separator) > count(best) ? separator : best))
+}
+
+/** Splits one CSV line into cells. Quoted cells may contain separators and doubled quotes. */
+function splitLine(line: string, separator: string) {
   const cells: string[] = []
   let cell = ''
   let insideQuotes = false
@@ -17,7 +26,7 @@ function splitLine(line: string) {
       i++ // Skip the second quote of the pair.
     } else if (char === '"') {
       insideQuotes = !insideQuotes
-    } else if (char === ',' && !insideQuotes) {
+    } else if (char === separator && !insideQuotes) {
       cells.push(cell)
       cell = ''
     } else {
@@ -29,8 +38,11 @@ function splitLine(line: string) {
   return cells
 }
 
-/** Reads the first filled row under a header that uses the dataset's column names. */
-export function parseTable(rows: string[][]): { id: string; values: number[] } {
+/**
+ * Reads the first filled row under a header that uses the dataset's column names.
+ * With `allowDecimalComma`, numbers may be written as 14,48 instead of 14.48.
+ */
+export function parseTable(rows: string[][], allowDecimalComma = false): { id: string; values: number[] } {
   const filledRows = rows
     .map((row) => row.map((cell) => cell.trim()))
     .filter((row) => row.length > 1 || row[0])
@@ -45,11 +57,18 @@ export function parseTable(rows: string[][]): { id: string; values: number[] } {
     throw new Error(`Missing ${missing.length} of 30 columns, for example “${missing[0]}”.`)
   }
 
-  const values = FEATURES.map((name) => {
-    const cell = cells[header.indexOf(name)]
+  const numberCells = FEATURES.map((name) => cells[header.indexOf(name)] ?? '')
+  const hasDecimalComma = allowDecimalComma && numberCells.some((cell) => cell.includes(','))
+  if (hasDecimalComma && numberCells.some((cell) => cell.includes('.'))) {
+    // 1.234 could mean 1234 or 1.234 here, so ask instead of guessing.
+    throw new Error('The file mixes decimal commas and points. Use only one of them.')
+  }
+
+  const values = FEATURES.map((name, i) => {
+    const cell = numberCells[i]
     if (!cell) throw new Error(`Column “${name}” is empty.`)
 
-    const value = Number(cell)
+    const value = Number(hasDecimalComma ? cell.replace(',', '.') : cell)
     if (!Number.isFinite(value) || value < 0) {
       throw new Error(`Column “${name}” is not a positive number.`)
     }
@@ -63,7 +82,12 @@ export function parseTable(rows: string[][]): { id: string; values: number[] } {
 export function parseCsv(text: string) {
   const withoutByteOrderMark = text.replace(/^\uFEFF/, '')
   const lines = withoutByteOrderMark.split(/\r?\n/).filter((line) => line.trim())
-  return parseTable(lines.map(splitLine))
+  const separator = findSeparator(lines[0] ?? '')
+  const rows = lines.map((line) => splitLine(line, separator))
+
+  // Between commas, "1,234" is more likely 1234 than 1.234, so it stays an error there.
+  const allowDecimalComma = separator !== ','
+  return parseTable(rows, allowDecimalComma)
 }
 
 /** A header row and one empty row to fill in, in the layout the import reads. */

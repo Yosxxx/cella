@@ -82,6 +82,32 @@ test('reads a dataset row from CSV and rejects bad files', () => {
   assert.throws(() => parseCsv(`${FEATURES.join(',')}\n${'x,'.repeat(29)}x`), /not a positive number/)
 })
 
+test('reads CSV files saved by Excel in regions with a decimal comma', () => {
+  const table = (separator: string, decimal: string) =>
+    [
+      ['id', ...FEATURES],
+      ['P-1', ...rows[0].values.map((value) => String(value).replace('.', decimal))],
+    ]
+      .map((row) => row.join(separator))
+      .join('\r\n')
+  const expected = { id: 'P-1', values: rows[0].values }
+
+  assert.deepEqual(parseCsv(table(';', ',')), expected)
+  assert.deepEqual(parseCsv(table(';', '.')), expected)
+  assert.deepEqual(parseCsv(table('\t', ',')), expected)
+  assert.deepEqual(parseCsv(table(',', '.')), expected)
+})
+
+test('rejects numbers that could be read two ways', () => {
+  const row = (first: string, second: string, rest: string) => [first, second, ...Array(28).fill(rest)]
+
+  const mixed = `${FEATURES.join(';')}\n${row('1.234', '14,48', '1').join(';')}`
+  assert.throws(() => parseCsv(mixed), /mixes decimal commas and points/)
+
+  const thousands = `${FEATURES.join(',')}\n${row('"1,234"', '2', '1').join(',')}`
+  assert.throws(() => parseCsv(thousands), /not a positive number/)
+})
+
 test('the downloadable template is readable once filled in', () => {
   const template = toCsv(templateRows())
   const [header, blank] = template.split('\r\n')

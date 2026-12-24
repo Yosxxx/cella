@@ -18,7 +18,7 @@ saying so (the `Disclaimer` component).
 
 ```
 npm run dev      # Vite dev server on http://localhost:5190 (launch config "cella" in .claude/launch.json)
-npm test         # node --test tests/model.test.ts (15 tests)
+npm test         # node --test tests/model.test.ts (17 tests)
 npm run build    # tsc -b, then vite build into dist/
 npm run model    # python training/export_model.py, after retraining
 ```
@@ -84,7 +84,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 
 - Predict: sample cards sit under the "Try sample data" heading; pressing the selected sample
   again clears the form; a Clear form button; after loading a sample you can still type new values.
-- Import a CSV or Excel file.
+- Import a CSV or Excel file. CSV cells may be separated by commas, semicolons or tabs, and numbers may
+  use a decimal comma unless commas also separate the cells; a file that mixes both is refused.
 - Download a template as CSV or Excel. History exports as CSV or Excel.
 - Number inputs have step arrows that change the last digit; an empty field starts from the
   training mean. Touch screens show −/+ buttons, others stacked chevrons; holding repeats.
