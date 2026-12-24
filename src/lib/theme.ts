@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export type Theme = 'light' | 'dark'
+type Theme = 'light' | 'dark'
 
 // index.html reads the same key before the first paint.
 const KEY = 'cella:theme'
@@ -25,7 +25,7 @@ function apply(next: Theme) {
 
 apply(theme)
 window.addEventListener('storage', (event) => {
-  if (event.key === KEY) apply(preferred())
+  if (event.key === KEY || event.key === null) apply(preferred())
 })
 
 export function toggleTheme() {

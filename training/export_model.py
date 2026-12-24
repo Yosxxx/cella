@@ -100,39 +100,6 @@ negatives = len(test) - positives
 tp = sum(m and p >= 0.5 for p, m in test)
 fp = sum(not m and p >= 0.5 for p, m in test)
 
-roc = [[0.0, 0.0]]
-hits = alarms = 0
-for _, malignant in sorted(test, reverse=True):
-    hits, alarms = hits + malignant, alarms + (not malignant)
-    roc.append([round(alarms / negatives, 4), round(hits / positives, 4)])
-auc = sum((b[0] - a[0]) * (a[1] + b[1]) / 2 for a, b in zip(roc, roc[1:]))
-
-bands = []
-for low, high in [(0, 0.35), (0.35, 0.65), (0.65, 0.9), (0.9, 1.01)]:
-    inside = [m for p, m in test if low <= p < high]
-    bands.append({"total": len(inside), "malignant": sum(inside)})
-
-histogram = [[0, 0] for _ in range(10)]
-for p, malignant in test:
-    histogram[min(int(p * 10), 9)][malignant] += 1
-
-
-def average(diagnosis: str) -> list[float]:
-    group = [r for r in rows if r["diagnosis"] == diagnosis]
-    return [round(sum(float(r[c]) for r in group) / len(group), 6) for c in features]
-
-
-stats = {
-    "tp": tp,
-    "fp": fp,
-    "fn": positives - tp,
-    "tn": negatives - fp,
-    "auc": round(auc, 4),
-    "roc": roc,
-    "bands": bands,
-    "histogram": histogram,
-    "benign": average("B"),
-    "malignant": average("M"),
-}
+stats = {"tp": tp, "fp": fp, "fn": positives - tp, "tn": negatives - fp}
 (ROOT / "src" / "model" / "stats.json").write_text(json.dumps(stats, separators=(",", ":")) + "\n")
-print(f"Wrote {len(cases)} cases and test statistics: AUC {stats['auc']}, bands {bands}")
+print(f"Wrote {len(cases)} cases and test statistics: {stats}")

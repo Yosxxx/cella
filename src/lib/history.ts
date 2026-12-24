@@ -1,24 +1,33 @@
 import { useSyncExternalStore } from 'react'
+import { downloadCsv, type Cell } from './csv'
+import { downloadXlsx } from './files'
 import { bandOf } from '@/model/bands'
 import { FEATURES, probability } from '@/model/model'
 import samples from '@/model/samples.json'
-import { csvCell, downloadCsv } from './csv'
-import { downloadXlsx } from './files'
 
-export type Check = { id: string; patient: string; at: number; values: number[] }
+export type Check = {
+  id: string
+  patient: string
+  /** When it was run, in milliseconds. */
+  at: number
+  values: number[]
+}
 
 const KEY = 'cella:history'
-const listeners = new Set<() => void>()
+const HOUR = 3_600_000
+
+/** How many hours ago each example record was run. */
+const EXAMPLE_AGES = [4, 5, 21, 26, 46, 52, 71, 75]
 
 function isCheck(item: unknown): item is Check {
-  const c = item as Check
+  const check = item as Check | null
   return (
-    typeof c?.id === 'string' &&
-    typeof c.patient === 'string' &&
-    Number.isFinite(c.at) &&
-    Array.isArray(c.values) &&
-    c.values.length === FEATURES.length &&
-    c.values.every((v) => Number.isFinite(v))
+    typeof check?.id === 'string' &&
+    typeof check.patient === 'string' &&
+    Number.isFinite(check.at) &&
+    Array.isArray(check.values) &&
+    check.values.length === FEATURES.length &&
+    check.values.every((value) => Number.isFinite(value))
   )
 }
 
@@ -32,6 +41,11 @@ function load(): Check[] {
 }
 
 let checks = load()
+const listeners = new Set<() => void>()
+
+function notify() {
+  listeners.forEach((listener) => listener())
+}
 
 function save(next: Check[]) {
   checks = next.toSorted((a, b) => b.at - a.at)
@@ -40,13 +54,14 @@ function save(next: Check[]) {
   } catch {
     // Storage is full or blocked: keep the list for this visit only.
   }
-  listeners.forEach((listener) => listener())
+  notify()
 }
 
+// Another tab changed the history, or cleared all storage (the key is null).
 window.addEventListener('storage', (event) => {
-  if (event.key !== KEY) return
+  if (event.key !== KEY && event.key !== null) return
   checks = load()
-  listeners.forEach((listener) => listener())
+  notify()
 })
 
 function subscribe(listener: () => void) {
@@ -58,40 +73,49 @@ export const useHistory = () => useSyncExternalStore(subscribe, () => checks)
 
 /** Running the same inputs twice in a row refreshes the entry instead of adding another. */
 export function addCheck(patient: string, values: number[]) {
-  const [latest, ...rest] = checks
-  const repeat = latest?.patient === patient && latest.values.every((v, i) => v === values[i])
-  const check = { id: repeat ? latest.id : crypto.randomUUID(), patient, at: Date.now(), values }
-  save([check, ...(repeat ? rest : checks)])
+  const [latest, ...older] = checks
+  const isRepeat = latest?.patient === patient && latest.values.every((value, i) => value === values[i])
+
+  if (isRepeat) {
+    save([{ ...latest, at: Date.now() }, ...older])
+  } else {
+    save([{ id: crypto.randomUUID(), patient, at: Date.now(), values }, ...checks])
+  }
 }
 
-export const clearHistory = () => save([])
+export function clearHistory() {
+  save([])
+}
 
 export function addExamples() {
-  const hours = [4, 5, 21, 26, 46, 52, 71, 75]
-  save([
-    ...samples.map((sample, i) => ({
-      id: crypto.randomUUID(),
-      patient: sampleId(sample.row),
-      at: Date.now() - hours[i] * 3_600_000,
-      values: sample.values,
-    })),
-    ...checks,
-  ])
+  const examples = samples.map((sample, i) => ({
+    id: crypto.randomUUID(),
+    patient: sampleId(sample.row),
+    at: Date.now() - EXAMPLE_AGES[i] * HOUR,
+    values: sample.values,
+  }))
+  save([...examples, ...checks])
 }
 
-export const sampleId = (row: number) => `SAMPLE-${String(row).padStart(3, '0')}`
+/** The anonymous patient ID given to a dataset row, such as SAMPLE-086. */
+export function sampleId(row: number) {
+  return `SAMPLE-${String(row).padStart(3, '0')}`
+}
 
-function historyRows(items: Check[]): (string | number)[][] {
+function historyRows(): Cell[][] {
   const header = ['time', 'patient_id', 'probability', 'band', ...FEATURES]
-  const lines = items.map((c) => {
-    const p = probability(c.values)
-    return [new Date(c.at).toISOString(), c.patient, Number(p.toFixed(4)), bandOf(p).name, ...c.values]
+  const rows = checks.map((check) => {
+    const p = probability(check.values)
+    const time = new Date(check.at).toISOString()
+    return [time, check.patient, Number(p.toFixed(4)), bandOf(p).name, ...check.values]
   })
-  return [header, ...lines]
+  return [header, ...rows]
 }
 
-export function exportHistory(items: Check[], format: 'csv' | 'xlsx') {
-  const rows = historyRows(items)
-  if (format === 'xlsx') return downloadXlsx('cella-history.xlsx', rows)
-  downloadCsv('cella-history.csv', rows.map((row) => row.map(csvCell).join(',')).join('\r\n'))
+export function exportHistoryCsv() {
+  downloadCsv('cella-history.csv', historyRows())
+}
+
+export function exportHistoryXlsx() {
+  return downloadXlsx('cella-history.xlsx', historyRows())
 }

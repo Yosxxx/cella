@@ -1,23 +1,14 @@
 import type { ReactNode } from 'react'
 import { ModelDownload } from './ModelDownload'
-import { Disclaimer, ExternalLink, Facts, Page } from '@/components/shared'
+import { Disclaimer, Page } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { KAGGLE_URL } from '@/model/links'
 import stats from '@/model/stats.json'
 
-const { tp, fp, fn, tn } = stats
-const total = tp + fp + fn + tn
+const KAGGLE_URL = 'https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data'
 
-const ROWS: [string, ReactNode][] = [
-  ['Accuracy', `${(((tp + tn) / total) * 100).toFixed(1)}% of ${total} test cases`],
-  ['Privacy', 'Everything stays in your browser.'],
-  [
-    'Data',
-    <>
-      <ExternalLink href={KAGGLE_URL}>Breast Cancer Wisconsin</ExternalLink> by Wolberg, Street and Mangasarian, CC BY 4.0
-    </>,
-  ],
-]
+const correct = stats.tp + stats.tn
+const total = correct + stats.fp + stats.fn
+const accuracy = ((correct / total) * 100).toFixed(1)
 
 export default function About() {
   return (
@@ -33,8 +24,28 @@ export default function About() {
         </>
       }
     >
-      <Facts rows={ROWS} />
+      <dl className="divide-y border-y">
+        <Fact term="Accuracy">
+          {accuracy}% of {total} test cases
+        </Fact>
+        <Fact term="Privacy">Everything stays in your browser.</Fact>
+        <Fact term="Data">
+          <a href={KAGGLE_URL} target="_blank" rel="noopener noreferrer" className="link">
+            Breast Cancer Wisconsin
+          </a>{' '}
+          by Wolberg, Street and Mangasarian, CC BY 4.0
+        </Fact>
+      </dl>
       <Disclaimer />
     </Page>
+  )
+}
+
+function Fact({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[6rem_1fr] gap-3 py-3.5 text-sm sm:grid-cols-[13rem_1fr]">
+      <dt className="text-muted-foreground">{term}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }

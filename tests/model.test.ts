@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { readSheet } from 'read-excel-file/node'
 import writeXlsxFile from 'write-excel-file/node'
-import { csvCell, csvTemplate, parseMeasurements, parseTable, templateRows } from '../src/lib/csv.ts'
-import { stepValue } from '../src/model/step.ts'
+import { csvCell, parseCsv, parseTable, templateRows, toCsv } from '../src/lib/csv.ts'
+import { parseValue, stepValue } from '../src/model/step.ts'
 import { weightsJson, weightsRows } from '../src/model/weights.ts'
 import { bandOf, formatPercent } from '../src/model/bands.ts'
 import { FEATURES, probability } from '../src/model/model.ts'
@@ -76,18 +76,19 @@ test('band edges and percent formatting', () => {
 
 test('reads a dataset row from CSV and rejects bad files', () => {
   const file = `${lines[0]}\r\n${lines[1]}`
-  assert.deepEqual(parseMeasurements(file), { id: '842302', values: rows[0].values })
-  assert.throws(() => parseMeasurements('radius_mean\n1'), /Missing 29 of 30/)
-  assert.throws(() => parseMeasurements(`${FEATURES.join(',')}\n`), /at least one row/)
-  assert.throws(() => parseMeasurements(`${FEATURES.join(',')}\n${'x,'.repeat(29)}x`), /not a positive number/)
+  assert.deepEqual(parseCsv(file), { id: '842302', values: rows[0].values })
+  assert.throws(() => parseCsv('radius_mean\n1'), /Missing 29 of 30/)
+  assert.throws(() => parseCsv(`${FEATURES.join(',')}\n`), /at least one row/)
+  assert.throws(() => parseCsv(`${FEATURES.join(',')}\n${'x,'.repeat(29)}x`), /not a positive number/)
 })
 
 test('the downloadable template is readable once filled in', () => {
-  const [header, blank] = csvTemplate().split('\r\n')
+  const template = toCsv(templateRows())
+  const [header, blank] = template.split('\r\n')
   assert.equal(blank.split(',').length, header.split(',').length)
-  assert.throws(() => parseMeasurements(csvTemplate()), /is empty/)
+  assert.throws(() => parseCsv(template), /is empty/)
   const filled = `${header}\r\nP-1,${rows[0].values.join(',')}`
-  assert.deepEqual(parseMeasurements(filled), { id: 'P-1', values: rows[0].values })
+  assert.deepEqual(parseCsv(filled), { id: 'P-1', values: rows[0].values })
 })
 
 test('exported cells cannot run as spreadsheet formulas', () => {
@@ -99,18 +100,42 @@ test('exported cells cannot run as spreadsheet formulas', () => {
 test('the shipped statistics agree with the model', () => {
   const stats = JSON.parse(readFileSync(new URL('../src/model/stats.json', import.meta.url), 'utf8'))
   assert.deepEqual([stats.tn, stats.fp, stats.fn, stats.tp], [106, 2, 1, 62])
-  const scores = numpyPermutation(42, rows.length)
+})
+
+test('the area under the ROC curve is 0.998', () => {
+  const cases = numpyPermutation(42, rows.length)
+    .slice(0, 171)
+    .map((i) => ({ p: probability(rows[i].values), malignant: rows[i].malignant }))
+  const malignant = cases.filter((c) => c.malignant)
+  const benign = cases.filter((c) => !c.malignant)
+  // The chance that a random malignant case scores higher than a random benign one.
+  const higher = malignant.flatMap((m) => benign.filter((b) => m.p > b.p)).length
+  assert.equal((higher / (malignant.length * benign.length)).toFixed(3), '0.998')
+})
+
+test('higher bands hold more malignant test cases', () => {
+  const cases = numpyPermutation(42, rows.length)
     .slice(0, 171)
     .map((i) => ({ band: bandOf(probability(rows[i].values)).key, malignant: rows[i].malignant }))
-  assert.deepEqual(
-    stats.bands,
-    ['normal', 'uncertain', 'likely', 'high'].map((key) => ({
-      total: scores.filter((s) => s.band === key).length,
-      malignant: scores.filter((s) => s.band === key && s.malignant).length,
-    })),
-  )
-  assert.equal(stats.histogram.flat().reduce((a: number, b: number) => a + b, 0), 171)
-  assert.ok(stats.auc > 0.99 && stats.auc <= 1)
+  const malignantOfTotal = (key: string) => {
+    const inBand = cases.filter((c) => c.band === key)
+    return [inBand.filter((c) => c.malignant).length, inBand.length]
+  }
+  assert.deepEqual(malignantOfTotal('normal'), [1, 106])
+  assert.deepEqual(malignantOfTotal('uncertain'), [2, 4])
+  assert.deepEqual(malignantOfTotal('likely'), [3, 4])
+  assert.deepEqual(malignantOfTotal('high'), [57, 57])
+})
+
+test('typed text is read as a number or rejected', () => {
+  assert.equal(parseValue(' 14,5 '), 14.5)
+  assert.equal(parseValue('0'), 0)
+  for (const text of ['', '  ', 'abc', '-1', '1,2,3']) assert.equal(parseValue(text), null)
+})
+
+test('quoted CSV cells keep their commas and quotes', () => {
+  const file = `${toCsv([['id', ...FEATURES], ['a, "b"', ...rows[0].values]])}\r\n`
+  assert.deepEqual(parseCsv(file), { id: 'a, "b"', values: rows[0].values })
 })
 
 test('the random cases are the dataset rows', () => {

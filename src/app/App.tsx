@@ -16,10 +16,8 @@ export default function App() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = TITLES[pathname] ? `${TITLES[pathname]} - cella` : 'cella'
-  }, [pathname])
-
-  useEffect(() => {
+    const title = TITLES[pathname]
+    document.title = title ? `${title} - cella` : 'cella'
     window.scrollTo(0, 0)
   }, [pathname])
 
@@ -30,6 +28,7 @@ export default function App() {
           <Route index element={<Predict />} />
           <Route path="history" element={<History />} />
           <Route path="about" element={<About />} />
+          {/* A page that was removed: old links still land somewhere useful. */}
           <Route path="how-it-works" element={<Navigate to="/about" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

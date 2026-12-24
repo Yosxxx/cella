@@ -1,88 +1,143 @@
 import { cn } from 'cn'
 import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react'
-import { useEffect, useRef, type PointerEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
-/** Calls `action` once on press, then repeatedly while the button is held. */
-function useHold(action: () => void) {
-  const timers = useRef<number[]>([])
-  const stop = () => {
-    // Timeouts and intervals share one id space, so clearTimeout ends either.
-    timers.current.forEach((id) => window.clearTimeout(id))
-    timers.current = []
-  }
-  useEffect(() => stop, [])
-  return {
-    onPointerDown: (event: PointerEvent) => {
-      if (event.button !== 0) return
-      stop()
-      action()
-      timers.current.push(
-        window.setTimeout(() => timers.current.push(window.setInterval(action, 70)), 400),
-      )
-    },
-    onPointerUp: stop,
-    onPointerLeave: stop,
-    onPointerCancel: stop,
-    // Keyboard and assistive-tech activation has no pointer events (detail is 0).
-    onClick: (event: { detail: number }) => {
-      if (event.detail === 0) action()
-    },
-  }
-}
+const HOLD_DELAY = 400
+const REPEAT_EVERY = 70
 
-const button =
-  'flex shrink-0 touch-manipulation items-center justify-center text-muted-foreground transition-colors select-none hover:bg-accent hover:text-foreground'
-
-export function NumberStepper(props: {
+type NumberStepperProps = {
   value: string
   label: string
   invalid: boolean
   warning: boolean
   onChange: (value: string) => void
   onStep: (direction: 1 | -1) => void
-}) {
-  const up = useHold(() => props.onStep(1))
-  const down = useHold(() => props.onStep(-1))
+}
+
+/** A number field. Phones show − and + around it, wider screens show stacked arrows. */
+export function NumberStepper({ value, label, invalid, warning, onChange, onStep }: NumberStepperProps) {
+  const increase = () => onStep(1)
+  const decrease = () => onStep(-1)
+
+  function stepWithArrowKeys(event: KeyboardEvent) {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      increase()
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      decrease()
+    }
+  }
 
   return (
-    // The buttons follow the pill's round ends. The field shows the focus outline.
+    // The whole pill shows the focus outline, not only the input inside it.
     <div
       className={cn(
-        'flex h-11 min-w-0 flex-1 items-stretch rounded-full border border-input bg-card p-0.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
-        props.warning && 'border-uncertain',
-        props.invalid && 'border-destructive',
+        'flex h-11 min-w-0 flex-1 items-stretch rounded-full border border-input bg-card p-0.5',
+        'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
+        warning && 'border-uncertain',
+        invalid && 'border-destructive',
       )}
     >
-      {/* Phones: − value +. Wider screens: value with stacked arrows. */}
-      <button type="button" tabIndex={-1} aria-label={`Decrease ${props.label}`} className={cn(button, 'w-10 rounded-full sm:hidden')} {...down}>
+      <StepButton label={`Decrease ${label}`} onStep={decrease} className="w-10 rounded-full sm:hidden">
         <Minus className="size-4" aria-hidden="true" />
-      </button>
+      </StepButton>
+
       <input
         inputMode="decimal"
         autoComplete="off"
-        aria-label={props.label}
-        aria-invalid={props.invalid}
-        title={props.warning ? 'Outside the range seen in training' : undefined}
-        value={props.value}
-        onChange={(event) => props.onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-          event.preventDefault()
-          props.onStep(event.key === 'ArrowUp' ? 1 : -1)
-        }}
-        className="w-full min-w-0 bg-transparent px-2 text-center text-base tabular-nums outline-none sm:text-right sm:text-sm"
+        aria-label={label}
+        aria-invalid={invalid}
+        title={warning ? 'Outside the range seen in training' : undefined}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={stepWithArrowKeys}
+        className="w-full min-w-0 bg-transparent px-2 text-center text-base tabular-nums outline-none sm:text-right md:text-sm"
       />
-      <button type="button" tabIndex={-1} aria-label={`Increase ${props.label}`} className={cn(button, 'w-10 rounded-full sm:hidden')} {...up}>
+
+      <StepButton label={`Increase ${label}`} onStep={increase} className="w-10 rounded-full sm:hidden">
         <Plus className="size-4" aria-hidden="true" />
-      </button>
+      </StepButton>
+
       <div className="hidden w-8 shrink-0 flex-col sm:flex">
-        <button type="button" tabIndex={-1} aria-label={`Increase ${props.label}`} className={cn(button, 'flex-1 rounded-tl-sm rounded-tr-full pr-1')} {...up}>
+        <StepButton
+          label={`Increase ${label}`}
+          onStep={increase}
+          className="flex-1 rounded-tl-sm rounded-tr-full pr-1"
+        >
           <ChevronUp className="size-3.5" aria-hidden="true" />
-        </button>
-        <button type="button" tabIndex={-1} aria-label={`Decrease ${props.label}`} className={cn(button, 'flex-1 rounded-bl-sm rounded-br-full pr-1')} {...down}>
+        </StepButton>
+        <StepButton
+          label={`Decrease ${label}`}
+          onStep={decrease}
+          className="flex-1 rounded-bl-sm rounded-br-full pr-1"
+        >
           <ChevronDown className="size-3.5" aria-hidden="true" />
-        </button>
+        </StepButton>
       </div>
     </div>
   )
+}
+
+type StepButtonProps = {
+  label: string
+  onStep: () => void
+  className: string
+  children: ReactNode
+}
+
+function StepButton({ label, onStep, className, children }: StepButtonProps) {
+  return (
+    <button
+      type="button"
+      // The arrow keys do the same from inside the field, so Tab goes straight to the next one.
+      tabIndex={-1}
+      aria-label={label}
+      className={cn(
+        'flex shrink-0 touch-manipulation items-center justify-center text-muted-foreground transition-colors select-none hover:bg-accent hover:text-foreground',
+        className,
+      )}
+      {...useHold(onStep)}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** Runs the action once on press, then repeatedly while the button is held. */
+function useHold(action: () => void) {
+  const delay = useRef<number>(undefined)
+  const repeat = useRef<number>(undefined)
+
+  function stop() {
+    window.clearTimeout(delay.current)
+    window.clearInterval(repeat.current)
+  }
+
+  function start(event: PointerEvent) {
+    const isMainButton = event.button === 0
+    if (!isMainButton) return
+
+    stop()
+    action()
+    delay.current = window.setTimeout(() => {
+      repeat.current = window.setInterval(action, REPEAT_EVERY)
+    }, HOLD_DELAY)
+  }
+
+  function runWithoutPointer(event: MouseEvent) {
+    // Screen readers and keyboards click without a pointer press, which reports a detail of 0.
+    if (event.detail === 0) action()
+  }
+
+  // Stop if the button disappears while it is held.
+  useEffect(() => stop, [])
+
+  return {
+    onPointerDown: start,
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onClick: runWithoutPointer,
+  }
 }

@@ -18,7 +18,7 @@ saying so (the `Disclaimer` component).
 
 ```
 npm run dev      # Vite dev server on http://localhost:5190 (launch config "cella" in .claude/launch.json)
-npm test         # node --test tests/model.test.ts (11 tests)
+npm test         # node --test tests/model.test.ts (15 tests)
 npm run build    # tsc -b, then vite build into dist/
 npm run model    # python training/export_model.py, after retraining
 ```
@@ -41,12 +41,12 @@ src/
   main.tsx, index.css        entry point and theme tokens
   app/                       App.tsx (routes), Layout.tsx (navbar, phone tab bar)
   features/
-    predict/                 Predict, Measurements, NumberStepper, ResultCard
+    predict/                 Predict, Samples, Measurements, NumberStepper, ResultCard
     history/                 History
     about/                   About, ModelDownload
-  components/                used by more than one page: Logo, ThemeToggle, shared.tsx; ui/ = shadcn
+  components/                used by more than one page: Logo, ThemeToggle, DownloadMenu, shared.tsx; ui/ = shadcn
   lib/                       draft (form state), history (localStorage), theme, csv, files (xlsx)
-  model/                     model.ts, bands.ts, step.ts, weights.ts, links.ts + generated JSON
+  model/                     model.ts, bands.ts, step.ts, weights.ts + generated JSON
 training/                    breast-cancer.csv, breast-cancer.ipynb, logreg_pipeline.joblib, export_model.py
 tests/                       model.test.ts
 public/                      favicon.svg
@@ -84,7 +84,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 
 - Predict: sample cards sit under the "Try sample data" heading; pressing the selected sample
   again clears the form; a Clear form button; after loading a sample you can still type new values.
-- Import a CSV or Excel file; download a template as CSV or Excel. History exports as CSV or Excel.
+- Import a CSV or Excel file.
+- Download a template as CSV or Excel. History exports as CSV or Excel.
 - Number inputs have step arrows that change the last digit; an empty field starts from the
   training mean. Phones show −/+ buttons, wider screens stacked chevrons; holding repeats.
 - On phones the measurement rows collapse, with the first one open.
@@ -113,8 +114,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   Teal, amber and red are reserved for results; amber also marks a value outside the training range,
   and errors use `destructive`. Tokens live in `src/index.css`.
 - **Type:** Inter only, no serif. Hierarchy from size and weight; tabular numbers for figures. Use
-  the roles in `src/index.css`: `.display`, `.title` (h2), `.copy`
-  (paragraphs, 65ch), `text-sm` and `text-xs`. No one-off pixel sizes, nothing under 12px.
+  the roles in `src/index.css`: `.display`, `.title` (h2), `.copy` (paragraphs, 65ch), `text-sm` and
+  `text-xs`. No one-off pixel sizes, nothing under 12px.
 - **Controls:** 40px high, 32px for `size="sm"`, 44px for the measurement form, and at least 44px
   for buttons, inputs and filters on phones. Text links use `.link`.
 - **Focus:** one style everywhere, the 2px outline set in `src/index.css`. Do not add shadcn's
@@ -123,7 +124,6 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   and badges are full pills; sample cards and menus 16px (`rounded-xl`); menu items 8px; history rows
   12px. A nested box takes the outer radius minus the gap between them.
 - **Layout:** no boxed cards around content, no icon-in-a-box cards, no metric-card grids.
-  Use `Facts` from `components/shared.tsx` for label/value rows.
   Separate content with type, space and hairline rules; only controls you press or type in are
   boxed.
 - **Chrome:** a plain top header in the page column: logo left, page links, a hairline and the theme
@@ -134,10 +134,13 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 - **Copy:** as short as it can be; one line beats a paragraph. No eyebrow labels, no accent-coloured words in titles, no decorative taglines or pull
   quotes, no middle dots or em dashes as separators. Titles name the page or task.
 - **Figures:** only from real data in `src/model/stats.json`.
-- **Components:** use shadcn/ui from `src/components/ui/` before writing new primitives.
+- **Components:** use shadcn/ui from `src/components/ui/` before writing new primitives. The files there
+  hold only the parts and variants the app uses; add more when something needs them.
 
 ## Working style
 
+- Write code to be read, not to be short: clear names, small functions and components, one step per line,
+  and a comment where the reason is not obvious. Delete code nothing uses.
 - Edit files in place. Never create copies or renamed variants of existing files. Do not keep
   backup folders in the project.
 - Keep `README.md` user-facing: what the app does, privacy, the model in brief, how to run it,

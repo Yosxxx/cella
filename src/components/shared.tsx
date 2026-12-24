@@ -1,55 +1,45 @@
 import { cn } from 'cn'
 import type { ReactNode } from 'react'
-import { Badge } from '@/components/ui/badge'
 import type { Band } from '@/model/bands'
 
-/** The page header and the column every page shares. */
-export function Page(props: {
-  title: ReactNode
-  subtitle: ReactNode
+type PageProps = {
+  title: string
+  subtitle: string
+  /** Buttons beside the title. */
   actions?: ReactNode
   children: ReactNode
-}) {
+}
+
+/** The page header and the column every page shares. */
+export function Page({ title, subtitle, actions, children }: PageProps) {
   return (
     <div className="mx-auto flex max-w-[912px] flex-col gap-10 px-4 pt-4 pb-8 md:px-6 md:pt-8 md:pb-16">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="display">{props.title}</h1>
-          <p className="copy text-muted-foreground">{props.subtitle}</p>
+          <h1 className="display">{title}</h1>
+          <p className="copy text-muted-foreground">{subtitle}</p>
         </div>
-        {props.actions && <div className="flex shrink-0 gap-2">{props.actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
       </div>
-      {props.children}
+      {children}
     </div>
   )
 }
 
-/** Plain facts as label and value rows. */
-export function Facts({ rows }: { rows: readonly (readonly [string, ReactNode])[] }) {
-  return (
-    <dl className="divide-y border-y">
-      {rows.map(([term, meaning]) => (
-        <div key={term} className="grid grid-cols-[7.5rem_1fr] gap-3 py-3.5 text-sm sm:grid-cols-[13rem_1fr]">
-          <dt className="text-muted-foreground">{term}</dt>
-          <dd>{meaning}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
+/** The name of a result band in its colour. */
+export function BandBadge({ band, dotClassName }: { band: Band; dotClassName?: string }) {
+  const colours = band.key === 'high' ? 'border-malignant-solid bg-malignant-solid text-white' : band.text
 
-export function Pill({ band, children, dotClassName }: { band: Band; children?: ReactNode; dotClassName?: string }) {
   return (
-    <Badge
-      variant="outline"
+    <span
       className={cn(
-        'gap-1.5 py-1 pr-3 pl-2.5 font-semibold',
-        band.key === 'high' ? 'border-malignant-solid bg-malignant-solid text-white' : band.text,
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full border py-1 pr-3 pl-2.5 text-xs font-semibold whitespace-nowrap',
+        colours,
       )}
     >
       <span className={cn('size-1.5 rounded-full bg-current', dotClassName)} />
-      {children ?? band.name}
-    </Badge>
+      {band.name}
+    </span>
   )
 }
 
@@ -58,18 +48,5 @@ export function Disclaimer() {
     <p className="text-sm text-muted-foreground">
       Research prototype, not a diagnostic device. A clinician must review every result.
     </p>
-  )
-}
-
-export function ExternalLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn('link break-words', className)}
-    >
-      {children}
-    </a>
   )
 }

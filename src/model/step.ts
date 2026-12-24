@@ -1,14 +1,33 @@
 import weights from './model.json' with { type: 'json' }
 
-const places = (text: string) => text.trim().replace(',', '.').split('.')[1]?.length ?? 0
+const MAX_DECIMALS = 10
+
+/** Accepts a decimal comma as well as a point. */
+const normalise = (text: string) => text.trim().replace(',', '.')
+
+/** The number typed in a field, or null when it is empty, negative or not a number. */
+export function parseValue(text: string) {
+  const digits = normalise(text)
+  const value = Number(digits)
+  const isValid = digits !== '' && Number.isFinite(value) && value >= 0
+  return isValid ? value : null
+}
+
+function countDecimals(text: string) {
+  const [, decimals = ''] = normalise(text).split('.')
+  return Math.min(decimals.length, MAX_DECIMALS)
+}
 
 /**
  * The arrow buttons change the last digit shown by one. An empty field starts at
  * the average of the training data.
  */
 export function stepValue(text: string, index: number, direction: 1 | -1) {
-  const value = Number(text.trim().replace(',', '.'))
-  if (!text.trim() || !Number.isFinite(value)) return weights.mean[index].toFixed(weights.decimals[index])
-  const digits = value === 0 ? weights.decimals[index] : Math.min(places(text), 10)
-  return Math.max(0, value + direction * 10 ** -digits).toFixed(digits)
+  const usualDecimals = weights.decimals[index]
+  const value = parseValue(text)
+  if (value === null) return weights.mean[index].toFixed(usualDecimals)
+
+  const decimals = value === 0 ? usualDecimals : countDecimals(text)
+  const step = 10 ** -decimals
+  return Math.max(0, value + direction * step).toFixed(decimals)
 }
