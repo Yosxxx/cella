@@ -39,7 +39,7 @@ tailwind-merge. Font: `@fontsource-variable/inter`.
 ```
 src/
   main.tsx, index.css        entry point and theme tokens
-  app/                       App.tsx (routes), Layout.tsx (navbar, phone tab bar), OverlayScrollbar.tsx
+  app/                       App.tsx (routes), Layout.tsx (navbar, phone tab bar)
   features/
     predict/                 Predict, Measurements, NumberStepper, ResultCard
     history/                 History
@@ -128,8 +128,9 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   boxed.
 - **Chrome:** a plain top header in the page column: logo left, page links, a hairline and the theme
   button right, no background, border or sticking, and no footer. On phones the page links move to a
-  bottom tab bar; the page
-  scrollbar is an overlay that takes no space.
+  bottom tab bar.
+- **Scrollbar:** the browser's own, always visible when a page scrolls, in the theme's colours. Do not
+  hide it or replace it with a drawn one. Dropdown menus are not modal, because a modal menu removes it.
 - **Copy:** as short as it can be; one line beats a paragraph. No eyebrow labels, no accent-coloured words in titles, no decorative taglines or pull
   quotes, no middle dots or em dashes as separators. Titles name the page or task.
 - **Figures:** only from real data in `src/model/stats.json`.

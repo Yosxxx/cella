@@ -8,7 +8,8 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  // Not modal: a modal menu locks scrolling and makes the page scrollbar disappear.
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={false} {...props} />
 }
 
 function DropdownMenuPortal({

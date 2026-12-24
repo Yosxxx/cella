@@ -1,7 +1,6 @@
 import { Activity, Clock, Info } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
-import { OverlayScrollbar } from './OverlayScrollbar'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
 const NAV = [
@@ -57,8 +56,6 @@ export function Layout() {
           </NavLink>
         ))}
       </nav>
-
-      <OverlayScrollbar />
     </div>
   )
 }

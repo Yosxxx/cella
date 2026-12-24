@@ -120,9 +120,13 @@
   [type='file']::file-selector-button {
     cursor: pointer;
   }
-  :where(*:not(html, body)) {
+  * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 45%, transparent) transparent;
+  }
+  /* Keeps its space on short pages, so the content does not shift between pages. */
+  html {
+    scrollbar-gutter: stable;
   }
 }
 
@@ -166,16 +170,6 @@
   .link:hover {
     color: var(--brand);
   }
-}
-
-/* The page scrollbar is drawn by OverlayScrollbar so it takes no width. */
-html,
-body {
-  scrollbar-width: none;
-}
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
