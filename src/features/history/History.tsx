@@ -46,18 +46,11 @@ export default function History() {
     (c) => (filter === 'all' || c.band.key === filter) && c.patient.toLowerCase().includes(search),
   )
   const days = Map.groupBy(shown, (c) => dayLabel(c.at))
-  const oldest = scored.at(-1)
-
-  const sorted = scored.map((c) => c.p).sort((a, b) => a - b)
-  const median = sorted.length
-    ? (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2
-    : 0
-  const since = oldest && new Date(oldest.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
 
   return (
     <Page
       title="History"
-      subtitle="Saved in this browser only. Select a check to open it."
+      subtitle="Saved in this browser only."
       actions={
         scored.length > 0 && (
           <DropdownMenu>
@@ -76,7 +69,7 @@ export default function History() {
         )
       }
     >
-      {!oldest ? (
+      {scored.length === 0 ? (
         <div className="flex flex-col items-center gap-3 border-y py-16 text-center">
           <h2 className="title">Nothing here yet</h2>
           <p className="max-w-sm text-sm text-muted-foreground">
@@ -93,26 +86,6 @@ export default function History() {
         </div>
       ) : (
         <>
-          <section className="flex flex-col gap-3" aria-label="Summary">
-            <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground tabular-nums">{scored.length}</span>{' '}
-              {scored.length === 1 ? 'check' : 'checks'} since {since}.
-              Median score <span className="font-semibold text-foreground tabular-nums">{formatPercent(median)}</span>.
-            </p>
-            <div className="flex h-2.5 gap-1" role="img" aria-label={BANDS.map((band) => `${band.name} ${count(band.key)}`).join(', ')}>
-              {BANDS.map(
-                (band) =>
-                  count(band.key) > 0 && (
-                    <span
-                      key={band.key}
-                      className={cn('rounded-full', band.fill)}
-                      style={{ flexGrow: count(band.key), flexBasis: 0 }}
-                    />
-                  ),
-              )}
-            </div>
-          </section>
-
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between">
               <Input
@@ -162,12 +135,6 @@ export default function History() {
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">{check.patient || 'No ID'}</span>
                             <span className="block text-xs text-muted-foreground">{time.format(check.at)}</span>
-                          </span>
-                          <span className="hidden h-1.5 w-48 shrink-0 rounded-full bg-muted lg:block" aria-hidden="true">
-                            <span
-                              className={cn('block h-full min-w-1 rounded-full', check.band.fill)}
-                              style={{ width: `${check.p * 100}%` }}
-                            />
                           </span>
                           <span className={cn('w-16 shrink-0 text-right text-base font-semibold tabular-nums', check.band.text)}>
                             {formatPercent(check.p)}
