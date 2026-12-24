@@ -1,7 +1,6 @@
 import { cn } from 'cn'
 import { Check, ChevronDown, Download, Shuffle, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { Measurements } from './Measurements'
 import { ResultCard } from './ResultCard'
 import { Disclaimer, Page } from '@/components/shared'
@@ -177,10 +176,7 @@ export default function Predict() {
             <div>
               <h2 className="title">Measurements</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Each as mean, standard error (SE) and worst.{' '}
-                <Link to="/how-it-works#measure" className="link font-medium whitespace-nowrap text-foreground">
-                  How to take them
-                </Link>
+                Mean, standard error (SE) and worst of each.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:w-48">

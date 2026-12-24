@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react'
+import { ModelDownload } from './ModelDownload'
 import { Disclaimer, ExternalLink, Facts, Page } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { KAGGLE_URL } from '@/model/links'
+import stats from '@/model/stats.json'
+
+const { tp, fp, fn, tn } = stats
+const total = tp + fp + fn + tn
 
 const ROWS: [string, ReactNode][] = [
-  ['Privacy', 'Everything runs in your browser. Nothing is uploaded. Use an anonymised ID, never a name.'],
-  ['Medical use', 'None. cella is a learning prototype and has not been clinically validated.'],
-  ['Built with', 'scikit-learn, React, TypeScript, Tailwind CSS, shadcn/ui'],
+  ['Accuracy', `${(((tp + tn) / total) * 100).toFixed(1)}% of ${total} test cases`],
+  ['Privacy', 'Everything stays in your browser.'],
   [
     'Data',
     <>
-      <ExternalLink href={KAGGLE_URL}>Breast Cancer Wisconsin (Diagnostic)</ExternalLink> by Wolberg, Street and
-      Mangasarian, via UCI. CC BY 4.0.
+      <ExternalLink href={KAGGLE_URL}>Breast Cancer Wisconsin</ExternalLink> by Wolberg, Street and Mangasarian, CC BY 4.0
     </>,
   ],
 ]
@@ -19,12 +22,15 @@ const ROWS: [string, ReactNode][] = [
 export default function About() {
   return (
     <Page
-      title="About cella"
-      subtitle="cella scores a breast biopsy from thirty cell measurements and shows what moved the score."
+      title="About"
+      subtitle="cella scores a breast biopsy from thirty cell measurements."
       actions={
-        <Button variant="outline" disabled>
-          Source code (soon)
-        </Button>
+        <>
+          <ModelDownload />
+          <Button variant="outline" disabled>
+            Source code (soon)
+          </Button>
+        </>
       }
     >
       <Facts rows={ROWS} />

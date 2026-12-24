@@ -24,19 +24,6 @@ export function Page(props: {
   )
 }
 
-/** One titled part of a page, under a hairline rule. */
-export function Section(props: { id?: string; title: string; intro?: ReactNode; children?: ReactNode }) {
-  return (
-    <section id={props.id} className="flex scroll-mt-6 flex-col gap-5 border-t pt-8">
-      <div>
-        <h2 className="title">{props.title}</h2>
-        {props.intro && <p className="copy mt-2 text-muted-foreground">{props.intro}</p>}
-      </div>
-      {props.children}
-    </section>
-  )
-}
-
 /** Plain facts as label and value rows. */
 export function Facts({ rows }: { rows: readonly (readonly [string, ReactNode])[] }) {
   return (

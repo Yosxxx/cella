@@ -1,5 +1,4 @@
-import { Activity, Clock, FileText, Info } from 'lucide-react'
-import { Suspense } from 'react'
+import { Activity, Clock, Info } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { OverlayScrollbar } from './OverlayScrollbar'
@@ -8,7 +7,6 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 const NAV = [
   { to: '/', label: 'New check', icon: Activity },
   { to: '/history', label: 'History', icon: Clock },
-  { to: '/how-it-works', label: 'How it works', icon: FileText },
   { to: '/about', label: 'About', icon: Info },
 ]
 
@@ -39,14 +37,12 @@ export function Layout() {
       </header>
 
       <main className="pb-20 md:pb-0">
-        <Suspense fallback={null}>
-          <Outlet />
-        </Suspense>
+        <Outlet />
       </main>
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 grid h-20 grid-cols-4 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid h-20 grid-cols-3 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink

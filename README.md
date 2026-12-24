@@ -15,9 +15,7 @@ This is a remake.
   Highly likely), how test cases in that band turned out, and the measurements that moved it most.
 - **History.** Every check is saved in this browser. Filter by band, search by patient ID, open a
   check again, or export everything as CSV or Excel.
-- **How it works.** How to take the measurements, the score equation, its accuracy on held-out cases,
-  and a download of the model weights.
-- **About.** What the app is, how it treats your data, and its limits.
+- **About.** Accuracy, privacy, data credit and a download of the model weights.
 
 Dark mode is the default, with a light theme one click away. The app works on phones.
 

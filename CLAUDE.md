@@ -31,8 +31,7 @@ data you created from `localStorage` (keys start with `cella:`) afterwards.
 
 Vite 8, React 19, TypeScript 7 (target ES2024), Tailwind CSS v4 (`@tailwindcss/vite`),
 react-router-dom 7, shadcn/ui (new-york style, Radix) in `src/components/ui/`, lucide-react icons,
-tw-animate-css, KaTeX for equations (loaded only with How it works), read-excel-file and
-write-excel-file (imported lazily). Class names are merged with the `cn` package, not clsx or
+tw-animate-css, read-excel-file and write-excel-file (imported lazily). Class names are merged with the `cn` package, not clsx or
 tailwind-merge. Font: `@fontsource-variable/inter`.
 
 ## Folder structure
@@ -44,8 +43,7 @@ src/
   features/
     predict/                 Predict, Measurements, NumberStepper, ResultCard
     history/                 History
-    how-it-works/            HowItWorks, Formula, NucleusDiagram, ModelDownload
-    about/                   About
+    about/                   About, ModelDownload
   components/                used by more than one page: Logo, ThemeToggle, shared.tsx; ui/ = shadcn
   lib/                       draft (form state), history (localStorage), theme, csv, files (xlsx)
   model/                     model.ts, bands.ts, step.ts, weights.ts, links.ts + generated JSON
@@ -94,12 +92,12 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   and "Against typical cases".
 - History: band filter (solid fill when active), search by patient ID, open a check again,
   delete all with confirmation, "Add example records" on the empty state.
-- How it works, kept short: three measuring steps with the stained-cell outline diagram
-  (`NucleusDiagram`) and the ten measurements, the score equation, score table, weights download
-  (JSON, CSV or the original .joblib), three accuracy figures, dataset and limits. New check links
-  to the steps ("How to take them", `#measure`).
-- About, one short fact list: privacy, medical use, built with, data credit with a Kaggle link, and
-  a Source code button, disabled and marked "soon" with no link until the owner enables it.
+- About, three facts: accuracy, privacy, and data credit with a Kaggle link. Two buttons: Model, which
+  downloads the weights (JSON, CSV or the original .joblib), and Source code, disabled and marked
+  "soon" with no link until the owner enables it.
+- Three pages only. The owner asked for a simple website without detailed explanations, so the How it
+  works page (measuring guide, diagram, equation, score table) was removed; do not bring it back
+  unless asked. `/how-it-works` redirects to About.
 
 ## Design conventions
 
@@ -114,10 +112,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   backgrounds, borders or surfaces; the owner does not want it to look "full-blown" feminine.
   Teal, amber and red are reserved for results; amber also marks a value outside the training range,
   and errors use `destructive`. Tokens live in `src/index.css`.
-- **Stained-cell diagram:** the violet nucleus, pink cytoplasm and chromatin use fixed stain
-  colours in both themes; only the tracing and labels follow the theme.
 - **Type:** Inter only, no serif. Hierarchy from size and weight; tabular numbers for figures. Use
-  the roles in `src/index.css`: `.display`, `.title` (h2), `.heading` (h3 and item names), `.copy`
+  the roles in `src/index.css`: `.display`, `.title` (h2), `.copy`
   (paragraphs, 65ch), `text-sm`, `text-xs` and `.figure`. No one-off pixel sizes, nothing under 12px.
 - **Controls:** 40px high, 32px for `size="sm"`, 44px for the measurement form, and at least 44px
   for buttons, inputs and filters on phones. Text links use `.link`.
@@ -126,17 +122,16 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 - **Radius:** small. Controls and buttons 6px (`rounded-lg`). A nested box takes the outer radius
   minus the gap between them.
 - **Layout:** no boxed cards around content, no icon-in-a-box cards, no metric-card grids.
-  Use `Section` and `Facts` from `components/shared.tsx` for titled parts and label/value rows.
+  Use `Facts` from `components/shared.tsx` for label/value rows.
   Separate content with type, space and hairline rules; only controls you press or type in are
-  boxed. Static tables have no hover highlight. Timelines have no line after the last step.
+  boxed.
 - **Chrome:** a plain top header in the page column: logo left, page links, a hairline and the theme
   button right, no background, border or sticking, and no footer. On phones the page links move to a
   bottom tab bar; the page
   scrollbar is an overlay that takes no space.
 - **Copy:** as short as it can be; one line beats a paragraph. No eyebrow labels, no accent-coloured words in titles, no decorative taglines or pull
   quotes, no middle dots or em dashes as separators. Titles name the page or task.
-- **Equations:** LaTeX rendered with KaTeX through `Formula`.
-- **Charts:** only from real data in `src/model/stats.json`.
+- **Figures:** only from real data in `src/model/stats.json`.
 - **Components:** use shadcn/ui from `src/components/ui/` before writing new primitives.
 
 ## Working style
@@ -151,8 +146,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 
 `C:\Users\Yos\FigCraft-designs\Cella.figcraft` has one page, "cella", with two sections:
 "Desktop" (1440px screens) and "Phone" (390px screens). Each holds a "Dark (default)" row and a
-"Light" row of Predict, History, How it works and About. Colours are bound to the "Cella tokens"
-variable collection (modes Light and Dark); the stain colours stay unbound. Screens are generated
+"Light" row of Predict, History, How it works and About, drawn before the page was removed. Colours are bound to the "Cella tokens"
+variable collection (modes Light and Dark). Screens are generated
 from the running app (DOM captured to REST-style JSON, then imported), so layers are absolutely
 positioned without auto layout. When syncing: capture in dark at 1440x900 and 390x844, pin the
 phone tab bar and Run button to the bottom, bind colours to the
