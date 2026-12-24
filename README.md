@@ -12,7 +12,7 @@ This is a remake.
 
 - **New check.** Enter the 30 measurements by hand, try a sample case, pick a random real case, or
   import a CSV or Excel file. The result shows the probability, its band (Normal, Uncertain, Likely,
-  Highly likely), how test cases in that band turned out, and the measurements that moved it most.
+  Highly likely) and the measurements that moved it most.
 - **History.** Every check is saved in this browser. Filter by band, search by patient ID, open a
   check again, or export everything as CSV or Excel.
 - **About.** Accuracy, privacy, data credit and a download of the model weights.

@@ -88,8 +88,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 - Number inputs have step arrows that change the last digit; an empty field starts from the
   training mean. Phones show −/+ buttons, wider screens stacked chevrons; holding repeats.
 - On phones the measurement rows collapse, with the first one open.
-- Result: big percentage, verdict, band scale, "X of Y test cases" line, and tabs "What moved it"
-  and "Against typical cases".
+- Result: big percentage, verdict with one line of advice, band scale, and "What moved it": four bars
+  marked Raised or Lowered.
 - History: band filter (solid fill when active), search by patient ID, open a check again,
   delete all with confirmation, "Add example records" on the empty state.
 - About, three facts: accuracy, privacy, and data credit with a Kaggle link. Two buttons: Model, which
@@ -114,7 +114,7 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   and errors use `destructive`. Tokens live in `src/index.css`.
 - **Type:** Inter only, no serif. Hierarchy from size and weight; tabular numbers for figures. Use
   the roles in `src/index.css`: `.display`, `.title` (h2), `.copy`
-  (paragraphs, 65ch), `text-sm`, `text-xs` and `.figure`. No one-off pixel sizes, nothing under 12px.
+  (paragraphs, 65ch), `text-sm` and `text-xs`. No one-off pixel sizes, nothing under 12px.
 - **Controls:** 40px high, 32px for `size="sm"`, 44px for the measurement form, and at least 44px
   for buttons, inputs and filters on phones. Text links use `.link`.
 - **Focus:** one style everywhere, the 2px outline set in `src/index.css`. Do not add shadcn's

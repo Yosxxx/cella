@@ -137,7 +137,6 @@
  *   .copy     16px     paragraphs, held to a readable line length
  *   text-sm   14px     controls, descriptions and tables
  *   text-xs   12px     captions and metadata; nothing is smaller
- *   .figure   30px     a number that is the point of its row
  *
  * The score on the result is the only larger text.
  */
@@ -161,13 +160,6 @@
     font-size: 1rem;
     line-height: 1.6;
     text-wrap: pretty;
-  }
-  .figure {
-    font-size: 1.875rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
   }
   .link {
     text-decoration-line: underline;

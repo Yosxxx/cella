@@ -1,17 +1,11 @@
 import { cn } from 'cn'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BANDS, bandOf, formatPercent } from '@/model/bands'
 import { probability, topDrivers } from '@/model/model'
-import weights from '@/model/model.json'
-import stats from '@/model/stats.json'
 import { Pill } from '@/components/shared'
-
-const format = (value: number) => String(Number(value.toPrecision(3)))
 
 export function ResultCard({ values, label }: { values: number[]; label: string }) {
   const p = probability(values)
   const band = bandOf(p)
-  const tested = stats.bands[BANDS.indexOf(band)]
   const drivers = topDrivers(values, 4)
   const largest = Math.abs(drivers[0].push) || 1
 
@@ -64,78 +58,29 @@ export function ResultCard({ values, label }: { values: number[]; label: string 
         </div>
       </div>
 
-      <div className="flex items-center gap-5 border-y py-4">
-        <p className="figure shrink-0">
-          {tested.malignant}
-          <span className="text-muted-foreground"> of {tested.total}</span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          test cases that scored in the {band.name.toLowerCase()} range turned out to be malignant.
-          {tested.total < 10 && ' So few landed here that this is only a rough guide.'}
-        </p>
+      <div className="border-t py-7">
+        <h3 className="mb-4 text-sm font-semibold">What moved it</h3>
+        <ul className="flex flex-col gap-3 text-sm">
+          {drivers.map((driver) => {
+            const up = driver.push > 0
+            return (
+              <li key={driver.index} className="flex items-center gap-3">
+                <span className="w-36 shrink-0 sm:w-44">{driver.label}</span>
+                <span className="relative h-2 flex-1" aria-hidden="true">
+                  <span className="absolute -inset-y-1 left-1/2 w-px bg-border" />
+                  <span
+                    className={cn('absolute inset-y-0 rounded-full', up ? 'left-1/2 bg-malignant' : 'right-1/2 bg-normal')}
+                    style={{ width: `${(Math.abs(driver.push) / largest) * 50}%` }}
+                  />
+                </span>
+                <span className={cn('w-16 text-right font-medium', up ? 'text-malignant' : 'text-normal')}>
+                  {up ? 'Raised' : 'Lowered'}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
       </div>
-
-      <Tabs defaultValue="moved" className="gap-5 py-7">
-        <TabsList className="max-sm:w-full">
-          <TabsTrigger value="moved">What moved it</TabsTrigger>
-          <TabsTrigger value="typical">Against typical cases</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="moved">
-          <ul className="flex flex-col gap-3 text-sm">
-            {drivers.map((driver) => {
-              const up = driver.push > 0
-              return (
-                <li key={driver.index} className="flex items-center gap-3">
-                  <span className="w-36 shrink-0 font-medium sm:w-44">{driver.label}</span>
-                  <span className="relative h-2 flex-1" aria-hidden="true">
-                    <span className="absolute -inset-y-1 left-1/2 w-px bg-border" />
-                    <span
-                      className={cn('absolute inset-y-0 rounded-full', up ? 'left-1/2 bg-malignant' : 'right-1/2 bg-normal')}
-                      style={{ width: `${(Math.abs(driver.push) / largest) * 50}%` }}
-                    />
-                  </span>
-                  <span className={cn('w-12 text-right font-semibold tabular-nums', up ? 'text-malignant' : 'text-normal')}>
-                    {up ? '+' : '−'}
-                    {Math.abs(driver.push).toFixed(2)}
-                  </span>
-                  <span className="hidden w-28 text-xs text-muted-foreground sm:block">
-                    toward {up ? 'malignant' : 'normal'}
-                  </span>
-                  <span className="sr-only sm:hidden">toward {up ? 'malignant' : 'normal'}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </TabsContent>
-
-        <TabsContent value="typical">
-          <ul className="flex flex-col gap-4">
-            {drivers.map(({ index, label: name }) => {
-              const at = (value: number) => {
-                const share = (value - weights.min[index]) / (weights.max[index] - weights.min[index])
-                return `${Math.min(1, Math.max(0, share)) * 100}%`
-              }
-              return (
-                <li key={index} className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[11rem_1fr]">
-                  <span className="font-medium">{name}</span>
-                  <span className="relative mx-1.5 h-4" aria-hidden="true">
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
-                    <span className="absolute top-0 h-4 w-0.5 -translate-x-1/2 bg-normal" style={{ left: at(stats.benign[index]) }} />
-                    <span className="absolute top-0 h-4 w-0.5 -translate-x-1/2 bg-malignant" style={{ left: at(stats.malignant[index]) }} />
-                    <span className="absolute top-0.5 size-3 -translate-x-1/2 rounded-full bg-brand ring-2 ring-background" style={{ left: at(values[index]) }} />
-                  </span>
-                  <span className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground sm:col-start-2">
-                    <b className="font-semibold text-brand">This case {format(values[index])}</b>
-                    <span className="text-normal">Benign average {format(stats.benign[index])}</span>
-                    <span className="text-malignant">Malignant average {format(stats.malignant[index])}</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </TabsContent>
-      </Tabs>
     </section>
   )
 }
