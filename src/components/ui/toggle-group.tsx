@@ -23,7 +23,7 @@ function ToggleGroupItem({
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       className={cn(
-        "inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-input px-3 text-sm font-medium whitespace-nowrap shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground max-md:h-11",
+        "inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-input px-3 text-sm font-medium whitespace-nowrap shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground touch:h-11",
         "data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
         className
       )}

@@ -14,7 +14,7 @@ export function Layout() {
     <div className="min-h-dvh">
       {/* The same column as the page below it, with no box around it. */}
       <header className="mx-auto flex h-20 max-w-[912px] items-center justify-between px-4 md:h-24 md:px-6">
-        <Link to="/" className="rounded-sm">
+        <Link to="/" className="rounded-sm touch:py-2.5">
           <Logo />
         </Link>
         <div className="flex items-center">
@@ -24,7 +24,7 @@ export function Layout() {
                 key={to}
                 to={to}
                 end
-                className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-brand"
+                className="rounded-full px-3 py-2 text-sm touch:py-3 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-brand"
               >
                 {label}
               </NavLink>
@@ -41,7 +41,7 @@ export function Layout() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 grid h-20 grid-cols-3 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid h-20 grid-cols-3 border-t border-border bg-card short:h-12 md:hidden"
       >
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -51,7 +51,7 @@ export function Layout() {
             className="group flex flex-col items-center gap-1.5 text-xs font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-brand"
           >
             <span className="h-[3px] w-5 rounded-full group-aria-[current=page]:bg-brand" />
-            <Icon className="mt-1.5 size-5" aria-hidden="true" />
+            <Icon className="mt-1.5 size-5 short:hidden" aria-hidden="true" />
             {label}
           </NavLink>
         ))}

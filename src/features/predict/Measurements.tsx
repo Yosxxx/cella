@@ -5,7 +5,7 @@ import { NumberStepper } from './NumberStepper'
 import { featureIndex, isOutsideTraining, MEASURES, STATS } from '@/model/model'
 import { parseValue, stepValue } from '@/model/step'
 
-const COLUMNS = 'sm:grid sm:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))] sm:items-center sm:gap-3'
+const COLUMNS = 'md:grid md:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))] md:items-center md:gap-3'
 
 type MeasurementsProps = {
   values: string[]
@@ -22,8 +22,8 @@ export function Measurements({ values, showErrors, onChange }: MeasurementsProps
       <div className={cn(COLUMNS, 'hidden border-y py-3 text-xs font-semibold text-muted-foreground')} aria-hidden="true">
         <span>Feature</span>
         {STATS.map((stat) => (
-          // The padding lines the heading up with the numbers, left of the arrows.
-          <span key={stat} className="pr-11 text-right">
+          // Lined up with the numbers: left of the arrows, or centred between − and +.
+          <span key={stat} className="pr-11 text-right touch:pr-0 touch:text-center">
             {stat}
           </span>
         ))}
@@ -51,7 +51,7 @@ type MeasureRowProps = MeasurementsProps & {
   startsOpen: boolean
 }
 
-/** One measure. On phones it folds into a single line. */
+/** One measure. On narrow screens it folds into a single line. */
 function MeasureRow({ measure, indexes, startsOpen, values, showErrors, onChange }: MeasureRowProps) {
   const [open, setOpen] = useState(startsOpen)
   const texts = indexes.map((index) => values[index])
@@ -59,11 +59,11 @@ function MeasureRow({ measure, indexes, startsOpen, values, showErrors, onChange
   const expanded = open || hasError
 
   return (
-    <div className={cn(COLUMNS, 'border-b py-1 last:border-b-0 sm:py-2.5')}>
-      <span className="hidden text-sm font-medium sm:block">{measure}</span>
+    <div className={cn(COLUMNS, 'border-b py-1 last:border-b-0 md:py-2.5')}>
+      <span className="hidden text-sm font-medium md:block">{measure}</span>
       <button
         type="button"
-        className="flex min-h-11 w-full items-center justify-between gap-3 text-sm font-medium sm:hidden"
+        className="flex min-h-11 w-full items-center justify-between gap-3 text-sm font-medium md:hidden"
         aria-expanded={expanded}
         onClick={() => setOpen(!open)}
       >
@@ -83,9 +83,9 @@ function MeasureRow({ measure, indexes, startsOpen, values, showErrors, onChange
         return (
           <div
             key={stat}
-            className={cn('mb-2 flex min-w-0 items-center gap-3 sm:mb-0', !expanded && 'hidden sm:flex')}
+            className={cn('mb-2 flex min-w-0 items-center gap-3 md:mb-0', !expanded && 'hidden md:flex')}
           >
-            <span className="w-11 shrink-0 text-xs text-muted-foreground sm:hidden" aria-hidden="true">
+            <span className="w-11 shrink-0 text-xs text-muted-foreground md:hidden" aria-hidden="true">
               {stat}
             </span>
             <NumberStepper

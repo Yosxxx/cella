@@ -14,7 +14,7 @@ type NumberStepperProps = {
   onStep: (direction: 1 | -1) => void
 }
 
-/** A number field. Phones show − and + around it, wider screens show stacked arrows. */
+/** A number field. Touch screens show − and + around it, others show small stacked arrows. */
 export function NumberStepper({ value, label, invalid, warning, onChange, onStep }: NumberStepperProps) {
   const increase = () => onStep(1)
   const decrease = () => onStep(-1)
@@ -33,13 +33,13 @@ export function NumberStepper({ value, label, invalid, warning, onChange, onStep
     // The whole pill shows the focus outline, not only the input inside it.
     <div
       className={cn(
-        'flex h-11 min-w-0 flex-1 items-stretch rounded-full border border-input bg-card p-0.5',
+        'flex h-11 min-w-0 flex-1 items-stretch rounded-full border border-input bg-card p-0.5 touch:p-0',
         'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
         warning && 'border-uncertain',
         invalid && 'border-destructive',
       )}
     >
-      <StepButton label={`Decrease ${label}`} onStep={decrease} className="w-10 rounded-full sm:hidden">
+      <StepButton label={`Decrease ${label}`} onStep={decrease} className="hidden w-11 rounded-full touch:flex md:w-9">
         <Minus className="size-4" aria-hidden="true" />
       </StepButton>
 
@@ -52,14 +52,14 @@ export function NumberStepper({ value, label, invalid, warning, onChange, onStep
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={stepWithArrowKeys}
-        className="w-full min-w-0 bg-transparent px-2 text-center text-base tabular-nums outline-none sm:text-right md:text-sm"
+        className="w-full min-w-0 bg-transparent px-2 text-right text-sm tabular-nums outline-none touch:px-1 touch:text-center touch:text-base"
       />
 
-      <StepButton label={`Increase ${label}`} onStep={increase} className="w-10 rounded-full sm:hidden">
+      <StepButton label={`Increase ${label}`} onStep={increase} className="hidden w-11 rounded-full touch:flex md:w-9">
         <Plus className="size-4" aria-hidden="true" />
       </StepButton>
 
-      <div className="hidden w-8 shrink-0 flex-col sm:flex">
+      <div className="flex w-8 shrink-0 flex-col touch:hidden">
         <StepButton
           label={`Increase ${label}`}
           onStep={increase}

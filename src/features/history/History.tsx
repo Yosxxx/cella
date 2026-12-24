@@ -168,8 +168,9 @@ function CheckRow({ check }: { check: ScoredCheck }) {
       <span className="flex w-26 shrink-0 justify-end md:w-32">
         <BandBadge band={check.band} dotClassName="max-md:hidden" />
       </span>
+      {/* The smallest phones need the space for the patient ID. */}
       <ChevronRight
-        className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+        className="size-4 shrink-0 max-[359px]:hidden text-muted-foreground transition-colors group-hover:text-foreground"
         aria-hidden="true"
       />
     </button>

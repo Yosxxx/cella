@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Fingers need bigger targets: any touch screen, and every window narrower than md. */
+@custom-variant touch (@media (pointer: coarse), (width < 48rem));
+
+/* A phone on its side, where fixed bars would cover too much of the page. */
+@custom-variant short (@media (height < 30rem));
+
 /*
  * Colour: shadcn neutral for every surface, border and grey, with one soft pink
  * accent used sparingly (logo, selection, the main button). Dark is the default. Teal, amber and red are only for results.

@@ -102,7 +102,7 @@ export default function Predict() {
       }
     >
       <section className="flex flex-col gap-3" aria-labelledby="samples">
-        <div className="flex min-h-11 items-center justify-between gap-3 md:min-h-8">
+        <div className="flex min-h-11 items-center justify-between gap-3 md:min-h-10">
           <h2 id="samples" className="title">
             Try sample data
           </h2>
@@ -162,7 +162,7 @@ export default function Predict() {
         </div>
 
         {/* Phones and small tablets: the button stays above the tab bar. */}
-        <div className="fixed inset-x-0 bottom-20 z-10 border-t bg-card px-4 py-3 md:hidden">
+        <div className="fixed inset-x-0 bottom-20 z-10 border-t bg-card px-4 py-3 short:static short:mt-5 short:border-0 short:bg-transparent short:p-0 md:hidden">
           {/* The same message as at the end of the form, which is off screen here. */}
           {errorMessage && (
             <p className="mb-2 text-center text-sm text-destructive" aria-hidden="true">
@@ -177,7 +177,7 @@ export default function Predict() {
 
       <Disclaimer />
       {/* Room for the fixed Run button above. */}
-      <div className="h-10 md:hidden" />
+      <div className="h-10 short:hidden md:hidden" />
     </Page>
   )
 }

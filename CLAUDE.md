@@ -87,8 +87,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 - Import a CSV or Excel file.
 - Download a template as CSV or Excel. History exports as CSV or Excel.
 - Number inputs have step arrows that change the last digit; an empty field starts from the
-  training mean. Phones show −/+ buttons, wider screens stacked chevrons; holding repeats.
-- On phones the measurement rows collapse, with the first one open.
+  training mean. Touch screens show −/+ buttons, others stacked chevrons; holding repeats.
+- Below 768px the measurement rows collapse, with the first one open.
 - Result: big percentage, verdict with one line of advice, band scale, and "What moved it": four bars
   marked Raised or Lowered.
 - History: band filter (solid fill when active), search by patient ID, open a check again,
@@ -116,8 +116,11 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 - **Type:** Inter only, no serif. Hierarchy from size and weight; tabular numbers for figures. Use
   the roles in `src/index.css`: `.display`, `.title` (h2), `.copy` (paragraphs, 65ch), `text-sm` and
   `text-xs`. No one-off pixel sizes, nothing under 12px.
-- **Controls:** 40px high, 32px for `size="sm"`, 44px for the measurement form, and at least 44px
-  for buttons, inputs and filters on phones. Text links use `.link`.
+- **Controls:** 40px high, 32px for `size="sm"`, 44px for the measurement form. Text links use `.link`.
+- **Devices:** use the `touch:` variant (any touch screen, or narrower than 768px) for 44px controls and
+  16px input text, and `short:` (under 480px high) for phones on their side, where the Run button is not
+  fixed and the tab bar is slimmer. Do not add `viewport-fit=cover`: without it the browser keeps the
+  page clear of notches and home bars. Nothing may scroll sideways from 320px up.
 - **Focus:** one style everywhere, the 2px outline set in `src/index.css`. Do not add shadcn's
   `ring-[3px]` classes back when adding components.
 - **Radius:** the same scale as mutual (6, 8, 12, 16, 24px). Buttons, inputs, number fields, filters

@@ -17,10 +17,10 @@ const buttonVariants = cva(
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
       },
       size: {
-        default: "h-10 px-4 has-[>svg]:px-3 max-md:h-11",
-        sm: "h-8 px-3 max-md:h-11",
+        default: "h-10 px-4 has-[>svg]:px-3 touch:h-11",
+        sm: "h-8 px-3 touch:h-11",
         lg: "h-11 px-6",
-        icon: "size-10 max-md:size-11",
+        icon: "size-10 touch:size-11",
       },
     },
     defaultVariants: {
