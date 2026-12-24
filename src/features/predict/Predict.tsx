@@ -23,7 +23,7 @@ const SAMPLES = [224, 86, 172].map((row) => {
 })
 
 const choice =
-  'rounded-lg border px-4 py-3 text-left transition-colors hover:bg-accent aria-pressed:border-brand aria-pressed:ring-1 aria-pressed:ring-brand'
+  'rounded-xl border px-4 py-3 text-left transition-colors hover:bg-accent aria-pressed:border-brand aria-pressed:ring-1 aria-pressed:ring-brand'
 
 export default function Predict() {
   const [draft, setDraft] = useDraft()

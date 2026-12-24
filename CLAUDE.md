@@ -119,8 +119,9 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
   for buttons, inputs and filters on phones. Text links use `.link`.
 - **Focus:** one style everywhere, the 2px outline set in `src/index.css`. Do not add shadcn's
   `ring-[3px]` classes back when adding components.
-- **Radius:** small. Controls and buttons 6px (`rounded-lg`). A nested box takes the outer radius
-  minus the gap between them.
+- **Radius:** the same scale as mutual (6, 8, 12, 16, 24px). Buttons, inputs, number fields, filters
+  and badges are full pills; sample cards and menus 16px (`rounded-xl`); menu items 8px; history rows
+  12px. A nested box takes the outer radius minus the gap between them.
 - **Layout:** no boxed cards around content, no icon-in-a-box cards, no metric-card grids.
   Use `Facts` from `components/shared.tsx` for label/value rows.
   Separate content with type, space and hairline rules; only controls you press or type in are
@@ -146,7 +147,8 @@ only when a second page needs it. Shared state and I/O go in `src/lib/`. Use the
 
 `C:\Users\Yos\FigCraft-designs\Cella.figcraft` has one page, "cella", with two sections:
 "Desktop" (1440px screens) and "Phone" (390px screens). Each holds a "Dark (default)" row and a
-"Light" row of Predict, History, How it works and About, drawn before the page was removed. Colours are bound to the "Cella tokens"
+"Light" row of Predict, History, How it works and About, drawn before the page was removed and the
+radii changed. Colours are bound to the "Cella tokens"
 variable collection (modes Light and Dark). Screens are generated
 from the running app (DOM captured to REST-style JSON, then imported), so layers are absolutely
 positioned without auto layout. When syncing: capture in dark at 1440x900 and 390x844, pin the

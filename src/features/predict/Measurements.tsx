@@ -39,7 +39,7 @@ export function Measurements(props: {
       <div className={cn(columns, 'hidden border-y py-3 text-xs font-semibold text-muted-foreground')} aria-hidden="true">
         <span>Feature</span>
         {STATS.map((stat) => (
-          <span key={stat} className="pr-9 text-right">
+          <span key={stat} className="pr-11 text-right">
             {stat}
           </span>
         ))}

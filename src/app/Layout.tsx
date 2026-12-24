@@ -15,7 +15,7 @@ export function Layout() {
     <div className="min-h-dvh">
       {/* The same column as the page below it, with no box around it. */}
       <header className="mx-auto flex h-20 max-w-[912px] items-center justify-between px-4 md:h-24 md:px-6">
-        <Link to="/" className="rounded-md">
+        <Link to="/" className="rounded-sm">
           <Logo />
         </Link>
         <div className="flex items-center">
@@ -25,7 +25,7 @@ export function Layout() {
                 key={to}
                 to={to}
                 end
-                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-brand"
+                className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-brand"
               >
                 {label}
               </NavLink>

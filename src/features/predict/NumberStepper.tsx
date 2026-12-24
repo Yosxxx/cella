@@ -45,16 +45,16 @@ export function NumberStepper(props: {
   const down = useHold(() => props.onStep(-1))
 
   return (
-    // Radius 6 outside, 2px of padding, so the buttons inside are 4. The field shows the focus outline.
+    // The buttons follow the pill's round ends. The field shows the focus outline.
     <div
       className={cn(
-        'flex h-11 min-w-0 flex-1 items-stretch rounded-lg border border-input bg-card p-0.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
+        'flex h-11 min-w-0 flex-1 items-stretch rounded-full border border-input bg-card p-0.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
         props.warning && 'border-uncertain',
         props.invalid && 'border-destructive',
       )}
     >
       {/* Phones: − value +. Wider screens: value with stacked arrows. */}
-      <button type="button" tabIndex={-1} aria-label={`Decrease ${props.label}`} className={cn(button, 'w-10 rounded-md sm:hidden')} {...down}>
+      <button type="button" tabIndex={-1} aria-label={`Decrease ${props.label}`} className={cn(button, 'w-10 rounded-full sm:hidden')} {...down}>
         <Minus className="size-4" aria-hidden="true" />
       </button>
       <input
@@ -72,14 +72,14 @@ export function NumberStepper(props: {
         }}
         className="w-full min-w-0 bg-transparent px-2 text-center text-base tabular-nums outline-none sm:text-right sm:text-sm"
       />
-      <button type="button" tabIndex={-1} aria-label={`Increase ${props.label}`} className={cn(button, 'w-10 rounded-md sm:hidden')} {...up}>
+      <button type="button" tabIndex={-1} aria-label={`Increase ${props.label}`} className={cn(button, 'w-10 rounded-full sm:hidden')} {...up}>
         <Plus className="size-4" aria-hidden="true" />
       </button>
-      <div className="hidden w-6 shrink-0 flex-col sm:flex">
-        <button type="button" tabIndex={-1} aria-label={`Increase ${props.label}`} className={cn(button, 'flex-1 rounded-t-md')} {...up}>
+      <div className="hidden w-8 shrink-0 flex-col sm:flex">
+        <button type="button" tabIndex={-1} aria-label={`Increase ${props.label}`} className={cn(button, 'flex-1 rounded-tl-sm rounded-tr-full pr-1')} {...up}>
           <ChevronUp className="size-3.5" aria-hidden="true" />
         </button>
-        <button type="button" tabIndex={-1} aria-label={`Decrease ${props.label}`} className={cn(button, 'flex-1 rounded-b-md')} {...down}>
+        <button type="button" tabIndex={-1} aria-label={`Decrease ${props.label}`} className={cn(button, 'flex-1 rounded-bl-sm rounded-br-full pr-1')} {...down}>
           <ChevronDown className="size-3.5" aria-hidden="true" />
         </button>
       </div>
