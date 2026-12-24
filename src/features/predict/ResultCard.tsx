@@ -86,15 +86,16 @@ function Drivers({ values }: { values: number[] }) {
   const strongest = Math.abs(drivers[0].push) || 1
 
   return (
-    <ul className="flex flex-col gap-3 text-sm">
+    // On phones the first column is as wide as its longest label, so no label wraps.
+    <ul className="grid grid-cols-[auto_1fr_4rem] gap-3 text-sm sm:grid-cols-[11rem_1fr_4rem]">
       {drivers.map(({ label, push }) => {
         const raised = push > 0
         const halfWidth = (Math.abs(push) / strongest) * 50
 
         return (
-          <li key={label} className="flex items-center gap-3">
-            <span className="w-32 shrink-0 sm:w-44">{label}</span>
-            <span className="relative h-2 flex-1" aria-hidden="true">
+          <li key={label} className="col-span-3 grid grid-cols-subgrid items-center">
+            <span className="whitespace-nowrap">{label}</span>
+            <span className="relative h-2" aria-hidden="true">
               <span className="absolute -inset-y-1 left-1/2 w-px bg-border" />
               <span
                 className={cn(
@@ -104,7 +105,7 @@ function Drivers({ values }: { values: number[] }) {
                 style={{ width: `${halfWidth}%` }}
               />
             </span>
-            <span className={cn('w-16 text-right font-medium', raised ? 'text-malignant' : 'text-normal')}>
+            <span className={cn('text-right font-medium', raised ? 'text-malignant' : 'text-normal')}>
               {raised ? 'Raised' : 'Lowered'}
             </span>
           </li>
