@@ -4,6 +4,8 @@ cella estimates whether a breast lump is likely to be malignant from 30 measurem
 taken from a fine-needle biopsy. It shows the probability, places it on a four-band scale, and
 explains which measurements pushed the score up or down.
 
+This is a remake.
+
 **Research prototype, not a medical device.** A clinician must review every result.
 
 ## What it does
