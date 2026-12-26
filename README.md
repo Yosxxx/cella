@@ -8,6 +8,20 @@ This is a remake.
 
 **Research prototype, not a medical device.** A clinician must review every result.
 
+![A sample result: 83.6%, Likely malignant, with the measurements that raised it](docs/result.webp)
+
+## Preview
+
+| New check | History | About |
+|---|---|---|
+| ![Empty form for the 30 measurements, with sample cases above it](docs/new-check.webp) | ![Saved checks with a filter for each band](docs/history.webp) | ![Accuracy, privacy and data credit](docs/about.webp) |
+
+**On a phone**
+
+![New check, a result and History on a phone](docs/phone.webp)
+
+All results shown are sample cases from the public dataset.
+
 ## What it does
 
 - **New check.** Enter the 30 measurements by hand, try a sample case, pick a random real case, or
